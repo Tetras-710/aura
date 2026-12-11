@@ -481,7 +481,6 @@ body.pro-off:not(.edit) .panel[data-id=now],.panel[data-id=now]{height:max(540px
 #pcards i::after{content:"";height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--bp,55%),var(--g2) var(--bp,55%))}
 #pcards i.c3::after{--bp:38%}#pcards i.c1::after{--bp:70%}#pcards i.c4::after{--bp:100%}
 #pcards i.w b{color:#d93025}#pcards i.h b{color:#e08a00}
-@media (max-width:900px){#pcards i:nth-child(n+5){display:none}}
 #top .hpro .ro{display:none}
 .dcell{--s:min(calc(100cqh - 214px),calc(100cqw*.37))}
 .deck{--s:min(calc(100cqh - 214px),calc(100cqw*.37));top:26px;left:min(4cqw,40px)}
@@ -749,9 +748,17 @@ header#top .logo{margin-right:0!important}
 .pcw #pcards i.inf .ig b{font-size:12.5px!important}
 .pcw #pcards .ig em{font-size:9px!important;letter-spacing:.04em!important}
 #pcards i:not(.inf){padding-left:14px!important;padding-right:10px!important}
-@media (max-width:1300px){#pcards i:nth-child(2),#pcards i:nth-child(4),#pcards i:nth-child(5){display:none!important}}
 #pcards{display:flex}#pcards i:not(.inf){flex:1 1 0!important}
-@media (max-width:1100px){#pcards i:nth-child(3){display:none!important}.pcw #pcards .ig em{letter-spacing:0!important;font-size:8.5px!important}}
+@media (max-width:1100px){.pcw #pcards .ig em{letter-spacing:0!important;font-size:8.5px!important}}
+body.sorting .qrow{content-visibility:visible;transition:none}body.sorting .qrow:not(.drag-it){backdrop-filter:none!important}
+.np .deck .dw{display:none!important}
+#pcards i:nth-child(n+4):not(.inf){display:none}
+@container pcw (min-width:1000px){#pcards i:nth-child(n+4):not(.inf){display:flex}}
+@container pcw (max-width:620px){#pcards i.inf{display:none!important}}
+@container pcw (max-width:440px){#pcards i:nth-child(3){display:none!important}}
+@container pcw (max-width:300px){#pcards i:nth-child(2){display:none!important}}
+.pcw{container-type:inline-size;container-name:pcw}
+
 .logo b{display:none!important}.logo .lgm{width:34px;height:34px;flex:none;filter:drop-shadow(0 5px 8px color-mix(in srgb,var(--acc) 38%,transparent))}
 @media (max-width:440px){.logo .lgm{width:32px;height:32px}}
 body:not(.pro-off):not(.edit) .panel[data-id=now]{height:auto!important;grid-row:span 9!important}
@@ -1140,7 +1147,7 @@ function sortable(box,itemSel,handleSel,done,scroller){
   const sib=()=>[...box.children].filter(c=>c.matches(itemSel)&&!c.hidden&&c!==it);
   const r=it.getBoundingClientRect(),gx=e.clientX-r.left,gy=e.clientY-r.top;let px=e.clientX,py=e.clientY,lock=0,moved=false;
   let bx=0,by=0,st0=0;const measure=()=>{it.style.transform='none';const b=it.getBoundingClientRect();bx=b.left;by=b.top;st0=scroller?scroller.scrollTop:0};const place=()=>{const ds=scroller?scroller.scrollTop-st0:0;it.style.transform=`translate3d(${px-gx-bx}px,${py-gy-by+ds}px,0)`};
-  const move=ev=>{px=ev.clientX;py=ev.clientY;if(!moved){if(Math.hypot(px-e.clientX,py-e.clientY)<5)return;moved=true;it.classList.add('drag-it');measure()}
+  let raf=0;const move=ev=>{px=ev.clientX;py=ev.clientY;if(!raf)raf=requestAnimationFrame(step)};const step=()=>{raf=0;if(!moved){if(Math.hypot(px-e.clientX,py-e.clientY)<5)return;moved=true;it.classList.add('drag-it');measure();window.sorting=true;document.body.classList.add('sorting')}
    place();if(scroller){const sr=scroller.getBoundingClientRect();if(py<sr.top+50)scroller.scrollTop-=14;else if(py>sr.bottom-50)scroller.scrollTop+=14}
    const now=performance.now();if(now<lock)return;
    const tg=sib().find(s=>{const q=s.getBoundingClientRect();return px>q.left&&px<q.right&&py>q.top&&py<q.bottom});if(!tg)return;
@@ -1148,7 +1155,7 @@ function sortable(box,itemSel,handleSel,done,scroller){
    box.insertBefore(it,before?tg:tg.nextSibling);
    for(const[s,o]of rs){const n=s.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if(dx||dy)s.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'})}
    measure();lock=now+170;place()};
-  const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+  const up=()=>{cancelAnimationFrame(raf);raf=0;window.sorting=false;document.body.classList.remove('sorting');removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
    const f=it.getBoundingClientRect();it.style.transform='';const t=it.getBoundingClientRect();
    if(moved)it.animate([{transform:`translate(${f.left-t.left}px,${f.top-t.top}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
    it.classList.remove('drag-it');if(moved)done([...box.children].filter(c=>c.matches(itemSel)).map(c=>c.dataset.id))};
@@ -1269,7 +1276,7 @@ const MN={};function drawMini(p,dt){const m=p.mc||(p.mc=$('#mini'));if(!m)return
  const g=p.mg||(p.mg=m.getContext('2d'));g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const nb=Math.max(8,Math.min(60,Math.floor(w/7))),r=ranges('mini',nb,false);if(!p.mh||p.mh.length!==nb)p.mh=new Float32Array(nb);const bw=w/nb,base=h*.64,run=specOK&&playingNow;
  const cy=h/2,tn=performance.now();for(let i=0;i<nb;i++){let u=run?0:.18+.1*Math.sin(tn/900+i*.45);if(run){const v=bandAt(specDb,r,i)+tilt(r.fc[i]);u=Math.pow(clamp((v-S.dbMin)/(-10-S.dbMin)*1.3,0,1),.8)}p.mh[i]+=(u-p.mh[i])*Math.min(1,dt*(u>p.mh[i]?24:8));const pf=.34+.66*Math.abs(Math.sin(i*.71)*Math.sin(i*.23+1.1)),e=run?.22+.78*p.mh[i]:.5+.5*p.mh[i],bh=Math.max(3,pf*e*h*.94),x=i*bw+bw*.16,ww=bw*.68;
   g.globalAlpha=.95;g.fillStyle=i%3===1?C.acc2:C.acc;g.beginPath();g.roundRect(x,cy-bh/2,ww,bh,ww/2);g.fill()}g.globalAlpha=1;
- const nt=performance.now();if(nt-(p.mt||0)>200){p.mt=nt;const ro=p.ro||(p.ro=$('#mro'));if(ro){const f=(v,d)=>isFinite(v)&&v>-100?(v>0&&d>=0?'+':'')+v.toFixed(d):'—',cell=(c,l,v,x,pc)=>`<i class="${c}${x?' '+x:''}" style="--bp:${Math.round(pc==null||!isFinite(pc)?0:Math.max(0,Math.min(100,pc)))}%"><u>${l}</u><b>${v}</b></i>`,pk=M.peak>-100?M.peak:-Infinity,t=cell('c0','LUFS',f(M.I,1),'',(M.I+40)/40*100)+cell('c1','SHORT',f(M.st,1),'',(M.st+40)/40*100)+cell('c2','PEAK',f(pk,1),pk>=-.1?'w':pk>=-1?'h':'',(pk+60)/60*100)+cell('c3','LRA',M.lra>0?M.lra.toFixed(1):'—','',M.lra/20*100)+cell('c3','CORR',ac?(M.corr>=0?'+':'')+M.corr.toFixed(2):'—',ac&&M.corr<-.1?'w':'',(M.corr+1)/2*100)+(()=>{const tr=cur>=0?tracks[cur]:null;if(tr&&!tr.meta&&!tr._pm){tr._pm=1;probeMeta(tr).then(()=>{p.rt=''})}const m=(tr&&tr.meta)||{},sr=m.sr||(ac?fs:0),dd=tr?((tr===tracks[cur]&&!tr.partial&&!tr.decoding&&isFinite(A.duration)&&A.duration>1)?A.duration:tr.dur):0,br=tr&&dd?Math.round(tr.file.size*8/dd/1000):0,sz=tr?(tr.file.size>=1e8?(tr.file.size/1048576).toFixed(0)+' MB':tr.file.size>=1048576?(tr.file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(tr.file.size/1024))+' KB'):'—',q=(m.bits?m.bits+'bit · ':'')+(m.ch?(m.ch===1?'モノラル':m.ch===2?'ステレオ':m.ch+'ch'):'—'),it=(l,v)=>`<span><em>${l}</em><b>${v}</b></span>`;return `<i class="c4 inf"><u>音源情報</u><div class="ig">${it('コーデック',m.codec||(tr?extOf(tr.name).toUpperCase():'—'))}${it('サンプリング',sr?(sr/1000)+' kHz':'—')}${it('ビット深度',m.bits?m.bits+' bit':(/AURA|MP3|MP2|AAC|OPUS|VORBIS|WMA|AC-?3/i.test(m.codec||'')?'非可逆':'—'))}${it('チャンネル',m.ch?(m.ch===1?'モノラル':m.ch===2?'ステレオ':m.ch+'ch'):'—')}${it('ビットレート',br?br+' kbps':'—')}${it('再生時間',tr&&tr.dur?fmt(tr.dur):'—')}${it('サイズ',sz)}</div></i>`})();if(t!==p.rt){p.rt=t;ro.innerHTML=t;const pc=$('#pcards');if(pc)pc.innerHTML=t}}}}
+ const nt=performance.now();if(nt-(p.mt||0)>200){p.mt=nt;const ro=p.ro||(p.ro=$('#mro'));if(ro){const f=(v,d)=>isFinite(v)&&v>-100?(v>0&&d>=0?'+':'')+v.toFixed(d):'—',cell=(c,l,v,x,pc)=>`<i class="${c}${x?' '+x:''}" style="--bp:${Math.round(pc==null||!isFinite(pc)?0:Math.max(0,Math.min(100,pc)))}%"><u>${l}</u><b>${v}</b></i>`,pk=M.peak>-100?M.peak:-Infinity,vdb=10*lg(Math.max(M.vuL,M.vuR,1e-12))-vuRef(),t=cell('c5','VU',(vdb>-40?(vdb>=0?'+':'')+vdb.toFixed(1):'−∞'),vdb>0?'w':'',vfr(vdb)*100)+cell('c0','LUFS',f(M.I,1),'',(M.I+40)/40*100)+cell('c2','PEAK',f(pk,1),pk>=-.1?'w':pk>=-1?'h':'',(pk+60)/60*100)+cell('c1','SHORT',f(M.st,1),'',(M.st+40)/40*100)+cell('c3','LRA',M.lra>0?M.lra.toFixed(1):'—','',M.lra/20*100)+cell('c3','CORR',ac?(M.corr>=0?'+':'')+M.corr.toFixed(2):'—',ac&&M.corr<-.1?'w':'',(M.corr+1)/2*100)+(()=>{const tr=cur>=0?tracks[cur]:null;if(tr&&!tr.meta&&!tr._pm){tr._pm=1;probeMeta(tr).then(()=>{p.rt=''})}const m=(tr&&tr.meta)||{},sr=m.sr||(ac?fs:0),dd=tr?((tr===tracks[cur]&&!tr.partial&&!tr.decoding&&isFinite(A.duration)&&A.duration>1)?A.duration:tr.dur):0,br=tr&&dd?Math.round(tr.file.size*8/dd/1000):0,sz=tr?(tr.file.size>=1e8?(tr.file.size/1048576).toFixed(0)+' MB':tr.file.size>=1048576?(tr.file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(tr.file.size/1024))+' KB'):'—',q=(m.bits?m.bits+'bit · ':'')+(m.ch?(m.ch===1?'モノラル':m.ch===2?'ステレオ':m.ch+'ch'):'—'),it=(l,v)=>`<span><em>${l}</em><b>${v}</b></span>`;return `<i class="c4 inf"><u>音源情報</u><div class="ig">${it('コーデック',m.codec||(tr?extOf(tr.name).toUpperCase():'—'))}${it('サンプリング',sr?(sr/1000)+' kHz':'—')}${it('ビット深度',m.bits?m.bits+' bit':(/AURA|MP3|MP2|AAC|OPUS|VORBIS|WMA|AC-?3/i.test(m.codec||'')?'非可逆':'—'))}${it('チャンネル',m.ch?(m.ch===1?'モノラル':m.ch===2?'ステレオ':m.ch+'ch'):'—')}${it('ビットレート',br?br+' kbps':'—')}${it('再生時間',tr&&tr.dur?fmt(tr.dur):'—')}${it('サイズ',sz)}</div></i>`})();if(t!==p.rt){p.rt=t;ro.innerHTML=t;const pc=$('#pcards');if(pc)pc.innerHTML=t}}}}
 const IC_={ノイズ:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7.5 8v8M12 4.5v15M16.5 8.5v7M21 11v2"/></svg>',CD:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 6 2.5"/></svg>',表示:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',ジャケ:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.7-4.7 3.6 3.6 2.6-2.6 4.1 4.1"/></svg>'};
 PD.now={init(p){p.body.innerHTML=`<div class="nw"><div class="lcol"><div class="dcell"><div class="np" id="np"></div><div class="hctl"></div></div><div class="pcw" role="button" tabindex="0" aria-label="詳細モード（タップで展開）"><div class="pch"><svg class="i" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/></svg><b>詳細モード</b><span>数値をタップすると、グラフやメーターに展開します</span><i class="pcc"><svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></div><div id="pcards"></div></div></div><div class="shine"><i></i></div><div class="qside"><div class="qttl"><b>次に再生</b><i id="qn">0曲</i></div><div class="qtop"><div class="sbox">${ic('find')}<input id="qs" placeholder="検索" aria-label="キュー内検索"></div><select id="qsort" aria-label="並べ替え"><option value="">並替</option><option value="title">曲名</option><option value="artist">アーティスト</option><option value="dur">長さ</option><option value="added">追加順</option><option value="rand">ランダム</option></select><button class="chip sm" id="qsel">選択</button><button class="chip sm" id="qclr">全消去</button></div><div class="qlist" id="ql"></div><div class="qbar" id="qbar"><button class="chip sm" id="qall">すべて選択</button><button class="chip sm on" id="qgo" aria-pressed="true">書き出し</button><button class="chip sm" id="qdone">完了</button></div></div></div>`;{const dk=$('#dock'),dc=p.body.querySelector('.dcell');if(dk&&dc)dc.appendChild(dk);const pc=p.body.querySelector('.pcw');pc.onclick=()=>$('#pstrip').click();const vp=document.createElement('div');vp.id='vpill';vp.tabIndex=0;vp.setAttribute('role','slider');vp.setAttribute('aria-label','音量');vp.innerHTML='<button id="vpm" aria-label="ミュート"></button>';dc.appendChild(vp);
  const setV=e=>{const r=vp.getBoundingClientRect(),f=clamp((e.clientX-r.left)/r.width,0,1);$('#vol').value=f;$('#vol').dispatchEvent(new Event('input'))};let vd=false;
@@ -1734,11 +1741,12 @@ sk.onpointermove=e=>{const f=fracAt(e),d=A.duration||0;if(scrub!=null){scrub=f;s
 sk.onpointerleave=()=>{$('#tip').style.opacity=0};sk.onpointerup=e=>{if(scrub!=null){A.currentTime=scrub*(A.duration||0);scrub=null;seekKey=''}};sk.onpointercancel=()=>{scrub=null};
 // ================= main loop =================
 let lastT=0,avg=16,lowN=0,tick=0,anT=0,lastAn=0,shOpen=false;new MutationObserver(()=>{const o=document.body.classList.contains('sheet');if(o!==shOpen){shOpen=o;if(!o)for(const id in P)P[id].dirty=true}}).observe(document.body,{attributes:true,attributeFilter:['class']});
-function frame(t){requestAnimationFrame(frame);if(document.hidden){lastT=0;return}
+let sortSk=0;function frame(t){requestAnimationFrame(frame);if(document.hidden){lastT=0;return}
  const tg=qlevel>=2||S.fps==='30'?31:S.fps==='60'?14:0,dt=t-lastT;if(lastT&&dt<tg)return;const d=lastT?Math.min(dt,100)/1000:.016;lastT=t;
  if(S.fps==='auto'&&d>0){avg=avg*.95+Math.min(dt,100)*.05;if(avg>22){if(++lowN>90&&qlevel<2){qlevel=2;lowN=0;avg=16;applyTheme();sizeAll();toast('処理落ちが続いたため30fpsに下げました（設定で戻せます）')}}else lowN=0}
  brakeTick(d);playingNow=!A.paused||!!scr;anT+=d;const an=anT>=.0139||!lastAn;if(an){if(ac)NN.S.smoothingTimeConstant=Math.pow(S.smooth,Math.min(anT,.1)*60);analyze(anT);lastAn=1}const active=playingNow||idleT<1.6;
  if(shOpen){anT=0;drawSeek();return}
+ if(window.sorting&&(sortSk=(sortSk+1)%3)){if(an)anT=0;return}
  if(an&&ac&&active)specOK=readSpec();if(an)anT=0;
  if(active)drawMini(MN,d);
  for(const id in P){const p=P[id],df=p.def;if(!df.draw||p.el.hidden||!p.vis)continue;if(df.static?p.dirty:(active||p.dirty)){df.draw(p,d);p.dirty=false}}
