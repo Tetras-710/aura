@@ -406,7 +406,7 @@ body.playing .eyebrow .eq s{animation-play-state:running}
 :root[data-th=light] body{background:linear-gradient(135deg,#ffe6c8 0%,#ffc08c 30%,#ff9fb0 62%,#c9a8ff 100%) fixed}
 #amb{background:radial-gradient(50% 45% at 12% 8%,rgba(255,255,255,.28),transparent 70%),radial-gradient(45% 45% at 88% 92%,color-mix(in srgb,var(--art) 40%,transparent),transparent 70%)}
 :root[data-th=dark] #amb{background:radial-gradient(45% 45% at 14% 6%,rgba(90,140,255,.34),transparent 70%),radial-gradient(45% 45% at 90% 94%,rgba(200,70,160,.28),transparent 70%)}
-.glass{-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))}
+.glass{-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))}
 :root[data-th=light] .glass{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.42))}
 body.lite .glass{background:var(--solid)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:6;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 66%,rgba(255,255,255,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7}
@@ -572,7 +572,7 @@ button,select,input{font-family:inherit}
 /* header */
 header#top{top:calc(28px + env(safe-area-inset-top))!important;width:min(1520px,calc(100% - 80px))!important;height:56px!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:12px!important}
 header#top::before{display:none!important}
-.logo,.hpro,header#top .btn{position:relative;background:var(--gbg)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gsh)!important;-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%)}
+.logo,.hpro,header#top .btn{position:relative;background:var(--gbg)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gsh)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
 .logo{height:56px;padding:0 24px 0 14px;border-radius:28px;font:800 17px var(--fd);letter-spacing:.3em;gap:12px}
 .logo b{width:30px;height:30px;border-radius:10px}
 .hpro{height:56px!important;border-radius:28px!important;max-width:560px;padding:0 22px 0 16px!important;font-family:var(--fd)}
@@ -590,7 +590,7 @@ header#top .btn .i{width:22px;height:22px}
 .panel[data-id=now] .ph{display:none}
 .nw{grid-template-columns:minmax(0,1fr) clamp(380px,34.5%,470px)!important;gap:24px!important}
 .lcol{gap:20px}
-.dcell,.qside,.pcw{position:relative;background:var(--gbg)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gsh)!important;-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);border-radius:44px!important;overflow:hidden}
+.dcell,.qside,.pcw{position:relative;background:var(--gbg)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gsh)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border-radius:44px!important;overflow:hidden}
 .dcell::before,.qside::before,.pcw::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:7;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 66%,rgba(255,255,255,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
 :root[data-th=dark] .dcell::before,:root[data-th=dark] .qside::before,:root[data-th=dark] .pcw::before{background:linear-gradient(135deg,rgba(150,190,255,.9),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 64%,rgba(210,140,255,.75))}
 body.lite .dcell,body.lite .qside,body.lite .pcw{background:var(--solid)!important}
@@ -743,7 +743,7 @@ body,button,input,select{font-family:var(--ff)}
 #pstrip canvas{display:block!important;width:200px!important;height:32px!important}
 header#top .logo{margin-right:auto!important}
 /* v16: header search + detail-mode button, sheen blends in */
-.hs{position:relative;display:flex;align-items:center;gap:10px;flex:1 1 0;min-width:0;max-width:520px;margin:0 auto;height:56px;padding:0 20px;border-radius:28px;background:var(--gbg);border:1px solid var(--gbd);box-shadow:var(--gsh);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);color:var(--mut)}
+.hs{position:relative;display:flex;align-items:center;gap:10px;flex:1 1 0;min-width:0;max-width:520px;margin:0 auto;height:56px;padding:0 20px;border-radius:28px;background:var(--gbg);border:1px solid var(--gbd);box-shadow:var(--gsh);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);color:var(--mut)}
 .hs .i{width:18px;height:18px;flex:none;opacity:.7}
 .hs input{flex:1;min-width:0;background:none;border:0;outline:0;font:500 15px var(--ff);color:var(--fg);-webkit-appearance:none;appearance:none}
 .hs input::placeholder{color:var(--mut);opacity:.75}
@@ -922,7 +922,7 @@ body:not(.edit):not(.pro-off) .panel[data-id=eq]{grid-column:span 8!important}
 body:not(.edit):not(.pro-off) .panel[data-id=vu]{grid-row:span 4!important}body:not(.edit):not(.pro-off) .panel[data-id=peak]{order:1}body:not(.edit):not(.pro-off) .panel[data-id=lufs]{order:2}body:not(.edit):not(.pro-off) .panel[data-id=vec]{order:3}body:not(.edit):not(.pro-off) .panel[data-id=scope]{order:4}body:not(.edit):not(.pro-off) .panel[data-id=eq]{order:5}body:not(.edit):not(.pro-off) .panel[data-id=tools]{order:6}
 }
 /* v33: pro mode = one joined rounded surface */
-#proBox{grid-column:span 12;display:flex;flex-direction:column;min-width:0;background:var(--gbg);border:1px solid var(--gbd);box-shadow:var(--gsh);border-radius:40px;overflow:hidden;-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%)}
+#proBox{grid-column:span 12;display:flex;flex-direction:column;min-width:0;background:var(--gbg);border:1px solid var(--gbd);box-shadow:var(--gsh);border-radius:40px;overflow:hidden;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
 body.lite #proBox{background:var(--solid)}
 #proBox:empty,body.pro-off:not(.edit) #proBox{display:none}
 #proBox .panel{grid-column:auto!important;height:232px;flex:none;background:none!important;border:0!important;border-top:1px solid var(--gbd)!important;box-shadow:none!important;border-radius:0!important;margin:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;order:0!important}
@@ -1233,10 +1233,10 @@ const PD={},P={};let qlevel=0;
 const TITLES={now:'再生中',spec:'スペクトラム',sgram:'スペクトログラム',vu:'VUメーター',peak:'ピーク / RMS',lufs:'ラウドネス',scope:'オシロスコープ',vec:'ステレオ位相',eq:'イコライザー',tools:'ツール'};
 const REG=Object.keys(TITLES);
 delete S.layout;delete S.layoutV;
-if(S.earlyV!==1){S.novaEarly=true;S.earlyV=1}if(S.accV!==1){S.acc='auto';S.accV=1}if(S.popsV!==1){S.pops=false;S.popsV=1}
+if(S.fps==='120')S.fps='auto';if(S.earlyV!==1){S.novaEarly=true;S.earlyV=1}if(S.accV!==1){S.acc='auto';S.accV=1}if(S.popsV!==1){S.pops=false;S.popsV=1}
 document.body.classList.toggle('pro-off',!S.pro);
 const layout=REG.map(id=>({id}));
-const dprNow=()=>qlevel>=1?1:S.dprc!=='auto'?+S.dprc:Math.min(devicePixelRatio||1,MOB.matches?1.75:2);
+const dprNow=()=>qlevel>=1?1:S.dprc!=='auto'?+S.dprc:Math.min(devicePixelRatio||1,1.5);
 const io=new IntersectionObserver(es=>es.forEach(e=>{const p=P[e.target.dataset.id];if(p){p.vis=e.isIntersecting;if(p.vis)p.dirty=true}}),{rootMargin:'120px'});
 const ro=new ResizeObserver(es=>es.forEach(e=>{const p=P[e.target.dataset.id];p&&sizeP(p)}));
 function makePanel(id){const def=PD[id]||{};const el=document.createElement('section');el.className='panel glass';el.dataset.id=id;
@@ -1832,7 +1832,7 @@ sk.onpointerleave=()=>{$('#tip').style.opacity=0};sk.onpointerup=e=>{if(scrub!=n
 // ================= main loop =================
 let lastT=0,avg=16,lowN=0,tick=0,anT=0,lastAn=0,shOpen=false;new MutationObserver(()=>{const o=document.body.classList.contains('sheet');if(o!==shOpen){shOpen=o;if(!o)for(const id in P)P[id].dirty=true}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 let sortSk=0;function frame(t){requestAnimationFrame(frame);if(document.hidden){lastT=0;return}
- const tg=qlevel>=2||S.fps==='30'?31:S.fps==='60'?14:0,dt=t-lastT;if(lastT&&dt<tg)return;const d=lastT?Math.min(dt,100)/1000:.016;lastT=t;
+ const tg=qlevel>=2||S.fps==='30'?31:(S.fps==='60'||S.fps==='auto')?14:0,dt=t-lastT;if(lastT&&dt<tg)return;const d=lastT?Math.min(dt,100)/1000:.016;lastT=t;
  if(S.fps==='auto'&&d>0){avg=avg*.95+Math.min(dt,100)*.05;if(avg>22){if(++lowN>90&&qlevel<2){qlevel=2;lowN=0;avg=16;applyTheme();sizeAll();toast('処理落ちが続いたため30fpsに下げました（設定で戻せます）')}}else lowN=0}
  brakeTick(d);playingNow=!A.paused||!!scr;anT+=d;const an=anT>=.0139||!lastAn;if(an){if(ac)NN.S.smoothingTimeConstant=Math.pow(S.smooth,Math.min(anT,.1)*60);analyze(anT);lastAn=1}const active=playingNow||idleT<1.6;
  if(shOpen){anT=0;drawSeek();return}
@@ -1851,7 +1851,7 @@ const numKeys=['fft','dbMin','vuRef','lufsT','smooth'];
 function setOpt(k,v){S[k]=numKeys.includes(k)?+v:v;if(k==='trkTh'){S.ambient=!!v;S.accArt=!!v}if(k==='tilt'||k==='dbMin')for(const id in P)P[id].paintBg();applyAudio();if(['th','acc','ambient','lite','accArt','trkTh'].includes(k))applyTheme();if(k==='dprc')sizeAll();if(k==='persist'&&!v)idbClr().catch(()=>{});if(k==='fft')for(const id in RG)delete RG[id];for(const id in P)P[id].dirty=true;toolsSync();save()}
 function openSettings(){const s=S,F=(l,k,o)=>row(l,R.seg(k,o,s[k])),T=(l,k,sub)=>row(l,R.tog(k,s[k]),sub);
  openSheet('設定',`<h4>外観</h4>${F('テーマ','th',[['auto','自動'],['dark','ダーク'],['light','ライト']])}${row('アクセント',R.seg('accM',[['auto','自動'],['pick','選択']],s.acc==='auto'?'auto':'pick'))}<div id="swaW" style="display:${s.acc==='auto'?'none':'block'}">${row('色',`<div class="swa" data-k="acc">${['#0a84ff','#ff375f','#30d158','#ff9f0a','#bf5af2','#40c8e0'].map(c=>`<button data-v="${c}" style="background:${c}" aria-pressed="${s.acc===c}" aria-label="${c}"></button>`).join('')}</div>`)}</div>${T('ジャケットの色に合わせる','trkTh','曲ごとに、画面全体の色・光彩・差し色を変えます')}${T('省電力デザイン','lite','ぼかしを無効にして軽くします')}
- <h4>パフォーマンス</h4>${F('描画フレームレート','fps',[['auto','自動'],['120','120'],['60','60'],['30','30']])}${F('描画解像度','dprc',[['auto','自動'],['1','1×'],['1.5','1.5×'],['2','2×']])}${row('描画品質レベル',`<span>${qlevel} <button class="chip sm" id="qre">再評価</button></span>`,'自動モードで重いと判断すると段階的に軽くします')}
+ <h4>パフォーマンス</h4>${F('描画フレームレート','fps',[['auto','自動（最大60）'],['60','60'],['30','30']])}${F('描画解像度','dprc',[['auto','自動'],['1','1×'],['1.5','1.5×'],['2','2×']])}${row('描画品質レベル',`<span>${qlevel} <button class="chip sm" id="qre">再評価</button></span>`,'自動モードで重いと判断すると段階的に軽くします')}
  ${row('FFTサイズ',R.sel('fft',[[2048,'2048 (軽い)'],[4096,'4096'],[8192,'8192 (標準)'],[16384,'16384'],[32768,'32768 (高精細)']],s.fft))}
  <h4>解析</h4>${row('スペクトラム下限',R.sel('dbMin',[[-70,'−70 dB'],[-90,'−90 dB'],[-110,'−110 dB']],s.dbMin))}${row('スペクトラム平滑化',R.sel('smooth',[[.5,'速い'],[.7,'やや速い'],[.78,'標準'],[.88,'なめらか']],s.smooth))}${T('曲ごとにラウドネスをリセット','lufsReset','オフなら連続して統合値を測ります')}
  <h4>再生とデータ</h4>${T('前回の続きから再開','resume')}${T('AURA: デコード中に先行再生（実験）','novaEarly','オフ＝デコード完了後に再生（プチノイズ回避）。オンは早く始まりますが端末によりノイズが出ます')}${T('取り込み時にAURAへ変換して保存','auraConv','WAV・FLACなどを約64kbpsのAURAにして容量を減らします。変換中も再生できます')}${T('MP3・AACなど非可逆も変換','auraLossy','もう一度変換されるため、わずかに音質が下がります')}${row('保存済みの曲を変換',`<button class="chip" id="convAll">実行</button>`)}${row('AURA変換のエラーログ',`<button class="chip" id="auraLogB">表示</button>`)}${T('再生中は画面を消さない','wake')}${T('波形オーバービュー','overview','短い曲のみ。長い曲はメモリ節約のため省略')}${T('曲を端末に保存','persist','次回開いてもキューが残ります')}${row('保存先',`<span style="color:var(--mut);font-size:12px;text-align:right">このブラウザの内部ストレージ<br>（クラウドには送られません）</span>`)}${row('保存容量',`<span id="stu" style="color:var(--mut)">…</span>`)}${row('保存した曲を削除',`<button class="chip" id="libClr">削除</button>`)}
