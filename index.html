@@ -1119,6 +1119,22 @@ body.selmode .qrow .qa,body.selmode .qrow .qmo{display:none!important}
 #pcards2 i.inf{flex:1 1 auto!important;padding:15px 18px 14px!important}
 @container (max-width:900px){.pcw2{display:none!important}}
 @container pcw (max-width:420px){#pcards2 i.inf .ig{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* v61: detail mode = one rounded card per panel, tiled in a grid (no blank space) */
+#proBox{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;grid-auto-flow:row}
+body.pro-off:not(.edit) #proBox,#proBox:empty{display:none!important}
+#proBox .panel{grid-column:span 12!important;position:relative;overflow:hidden;background:var(--gbg)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gsh)!important;border-radius:36px!important}
+body.lite #proBox .panel{background:var(--solid)!important}
+#proBox .panel[data-id=vu],#proBox .panel[data-id=peak],#proBox .panel[data-id=lufs]{height:260px}
+#proBox .panel[data-id=scope],#proBox .panel[data-id=vec]{height:320px}
+@media (min-width:700px){
+#proBox .panel[data-id=vu],#proBox .panel[data-id=peak]{grid-column:span 6!important}
+#proBox .panel[data-id=scope]{grid-column:1/span 6!important}#proBox .panel[data-id=vec]{grid-column:7/span 6!important}
+}
+@media (min-width:1000px){
+#proBox .panel[data-id=vu],#proBox .panel[data-id=peak],#proBox .panel[data-id=lufs]{grid-column:span 4!important}
+}
+@media (max-width:699px){#proBox{gap:14px}#proBox .panel{border-radius:28px!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></symbol>
