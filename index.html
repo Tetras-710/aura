@@ -1407,7 +1407,7 @@ PD.vu={canvas:true,init(p){const c1=addChip(p,'',()=>{if(S.vuAuto){S.vuAuto=fals
    const cx=Math.cos(a),cy=Math.sin(a);g.strokeStyle=C.fg;g.lineWidth=1.6;g.beginPath();g.moveTo(px+cx*R*.42,py+cy*R*.42);g.lineTo(px+cx*(R-7),py+cy*(R-7));g.stroke();
    g.fillStyle=db>0?'#ff453a':C.fg;g.beginPath();g.arc(px+cx*R,py+cy*R,4.2,0,7);g.fill();g.globalAlpha=.25;g.beginPath();g.arc(px+cx*R,py+cy*R,9,0,7);g.fill();g.globalAlpha=1;
    g.fillStyle=C.fg;g.beginPath();g.arc(px,py,3.2,0,7);g.fill();g.textAlign='center';g.font='700 '+Math.round(clamp(R*.2,15,26))+'px ui-monospace,monospace';g.fillStyle=db>0?'#ff6b61':C.fg;g.fillText(p.vt[ci],px,py-R*.2);
-   g.font='500 10px ui-monospace,monospace';g.fillStyle=C.mut;g.fillText('VU',px,py-R*.2+14);if(ci===0||vuGeo(p)[0][2]<p.w){g.textAlign='right';g.fillText('0VU='+ref.toFixed(0)+'dBFS'+(S.vuAuto?' 自動':''),x+w-12,y+20)}})}};
+   g.font='500 10px ui-monospace,monospace';g.fillStyle=C.mut;g.fillText('VU',px,py-R*.2+14);if(ci===0||vuGeo(p)[0][2]<p.w){g.textAlign='right';g.fillText('0VU='+ref.toFixed(0)+'dBFS',x+w-12,y+20)}})}};
 const PKT=[0,-6,-12,-18,-24,-36,-48,-60];
 PD.peak={canvas:true,init(p){p.vt=['−∞','−∞'];p.body.addEventListener('pointerdown',()=>{M.clipL=M.clipR=false;M.peak=-120;M.hL=M.hR=-120})},
  bg(p){const g=p.gb,H=p.h-44;g.font='500 10px ui-monospace,monospace';g.textAlign='right';g.fillStyle=C.mut;for(const d of PKT){const y=30+H*(-d/60);g.fillText(d,30,y+3)}},
