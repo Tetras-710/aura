@@ -916,6 +916,8 @@ body:not(.edit):not(.pro-off) #proBox{grid-column:1/-1!important;border-radius:4
 
 /* v37: polish */
 .qside .qtop{top:25px!important}
+.qside{container-type:inline-size;container-name:qs}
+@container qs (max-width:470px){.qside .qtop{top:68px!important;left:16px!important;right:16px!important;justify-content:flex-start!important}.qside .qtop .sbox{flex:1 1 90px;min-width:0}.qside .qtop #qsort{flex:0 0 auto;max-width:84px}.qside .qtop .chip{flex:0 0 auto;white-space:nowrap}.qside .qtop+.qlist,.panel[data-id=now] .qlist{inset:116px 12px 12px 12px!important}.qside.few .qtop{justify-content:flex-end!important}.qttl{left:20px!important}}
 #top input,#top input::placeholder{text-overflow:ellipsis}
 
 /* v38: volume pill never collides with transport */
@@ -1607,7 +1609,8 @@ async function load(i,{t=0,play=true}={}){const tr=tracks[i];if(!tr)return;initA
  const intro=play&&S.npMode==='disc'&&!lite,exit=play&&cur>=0&&cur!==i&&S.npMode==='disc'&&!lite&&!!document.querySelector('#np .deck'),swap=exit&&!intro;
  if(exit){const od=document.querySelector('#np .deck');if(!A.paused){const an=od.querySelector('.disc')?.getAnimations().find(x=>x.animationName==='spin');if(an){const t0=performance.now(),r0=an.playbackRate||1;(function st(){const k=Math.min(1,(performance.now()-t0)/800);try{an.playbackRate=r0*(1-.65*k*k)}catch(e){}if(k<1)requestAnimationFrame(st)})()}}od.classList.add('swo');const jk0=od.querySelector('.jk');if(jk0&&!jk0.querySelector('.pap'))jk0.insertAdjacentHTML('beforeend','<i class="pap"></i>');od.style.setProperty('--out','7');
   if(!A.paused&&ac&&NN.fade&&!sleepFaded){try{const bz=(x1,y1,x2,y2,t)=>{let lo=0,hi=1,m=0;for(let k=0;k<24;k++){m=(lo+hi)/2;const x=3*(1-m)*(1-m)*m*x1+3*(1-m)*m*m*x2+m*m*m;if(x<t)lo=m;else hi=m}return 3*(1-m)*(1-m)*m*y1+3*(1-m)*m*m*y2+m*m*m},N=64,x0=.5*outV,cv=new Float32Array(N);for(let k=0;k<N;k++){const y=bz(.45,0,.75,.6,k/(N-1)),tr=x0+(3.5-x0)*y;cv[k]=tr<=.95?1:tr>=2.7?0:1-(tr-.95)/1.75}NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setValueCurveAtTime(cv,ac.currentTime,.9)}catch(e){}}
-  await sleep(920);if(!A.paused){A.pause()}if(ac&&NN.fade&&!sleepFaded){try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setValueAtTime(1,ac.currentTime)}catch(e){}}if(g!==gen)return;g=++gen;if(swap)swapIn=true}
+  await sleep(920);if(!A.paused){A.pause()}await sleep(70);if(ac&&NN.fade&&!sleepFaded){try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setValueAtTime(1,ac.currentTime)}catch(e){}}if(g!==gen)return;g=++gen;if(swap)swapIn=true}
+ else if(!A.paused&&ac&&NN.fade&&cur>=0&&cur!==i&&!sleepFaded){try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setTargetAtTime(0,ac.currentTime,.008)}catch(e){}await sleep(55);A.pause();await sleep(70);if(g!==gen)return;try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setValueAtTime(1,ac.currentTime)}catch(e){}g=++gen}
  if(intro){dropFx=true;tr.isNew=false;ldOn=true}else{ldOn=false;if(play)tr.isNew=false}
  cur=i;pendT=t;loopA=loopB=null;tr.dec=false;ov=null;seekKey='';
  if(url){URL.revokeObjectURL(url);url=null}
