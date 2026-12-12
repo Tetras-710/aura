@@ -1351,7 +1351,7 @@ function analyze(dt){if(!ac)return;const run=ac.state==='running'&&!A.paused;idl
  if(dl>=M.hL){M.hL=dl;M.tL=now+1500}else if(now>M.tL)M.hL=Math.max(-120,M.hL-18*dt);
  if(dr>=M.hR){M.hR=dr;M.tR=now+1500}else if(now>M.tR)M.hR=Math.max(-120,M.hR-18*dt);
  if(pl>=.9999)M.clipL=true;if(pr>=.9999)M.clipR=true;M.peak=Math.max(M.peak,dl,dr);
- const den=Math.sqrt(sl*sr);if(n&&den>1e-9)M.corr+=(slr/den-M.corr)*(1-Math.exp(-dt/.35));M.n=n;if(isFinite(M.st))M.aref+=(clamp(M.st,-40,-3)-M.aref)*(1-Math.exp(-dt/6));
+ const den=Math.sqrt(sl*sr);if(n&&den>1e-9)M.corr+=(slr/den-M.corr)*(1-Math.exp(-dt/.35));M.n=n;{const tr=tracks[cur];if(S.vuAuto&&tr&&tr.vref==null&&!tr.vrefB&&(tr.wavB||(extOf(tr.name)!=='aura'&&extOf(tr.name)!=='nova'&&tr.file.size<80e6)))vrefOf(tr);if(tr&&tr.vref!=null)M.aref+=(tr.vref-M.aref)*(1-Math.exp(-dt/.4));else if(isFinite(M.st))M.aref+=(clamp(M.st,-40,-3)-M.aref)*(1-Math.exp(-dt/6))}
  if(n&&((P.lufs&&!P.lufs.el.hidden)||S.vuAuto)){NN.KL.getFloatTimeDomainData(kL);NN.KR.getFloatTimeDomainData(kR);let s=0;for(let i=4096-n;i<4096;i++)s+=kL[i]*kL[i]+kR[i]*kR[i];
   LB.sum+=s;LB.n+=n;if(LB.n>=fs*.1){const z=LB.sum/LB.n;LB.sum=0;LB.n=0;const b=LB.bins;b.push(z);if(b.length>30)b.shift();
    const m4=b.slice(-4);if(b.length>=4){const e=m4.reduce((x,y)=>x+y,0)/4;LB.blocks.push(e);M.mom=LU(e)}
@@ -1428,12 +1428,17 @@ PD.sgram={canvas:true,top:true,init(p){p.im=null;addChip(p,'速度',b=>{S.sgSpee
 const VUT=[-20,-10,-7,-5,-3,-2,-1,0,1,2,3],vfr=db=>Math.min(1.04,Math.pow(10,db/20)/1.4125),vang=f=>(-50+100*f)*Math.PI/180,VA=Math.PI/2;
 const VUW=[2.2,1,.6,.35];function vuNeedle(p,ci,tf,dt){const s=(p.nv||(p.nv=[{x:0,v:0},{x:0,v:0}]))[ci],w=13.2*VUW[S.vuResp|0],z=.8;let r=Math.min(.06,dt>1?dt/1000:dt);while(r>1e-9){const h=Math.min(.004,r);r-=h;const a=w*w*(tf-s.x)-2*z*w*s.v;s.v+=a*h;s.x+=s.v*h;if(s.x<0){s.x=0;s.v=0}else if(s.x>1.04){s.x=1.04;s.v=0}}return s.x}
 const VUREFS=[-8,-10,-12,-14,-16,-18,-20,-24],VURN=['速い','標準','遅い','超遅'];
+async function vrefOf(t){t.vrefB=1;try{let ch=[],sr=48000;if(t.wavB){const b=new DataView(await t.wavB.arrayBuffer());let o=12,fm=1,nc=2,bits=16,ds=0,dl=0;while(o+8<=b.byteLength){const id=String.fromCharCode(b.getUint8(o),b.getUint8(o+1),b.getUint8(o+2),b.getUint8(o+3)),sz=b.getUint32(o+4,true);if(id==='fmt '){fm=b.getUint16(o+8,true);nc=b.getUint16(o+10,true);sr=b.getUint32(o+12,true);bits=b.getUint16(o+22,true)}else if(id==='data'){ds=o+8;dl=Math.min(sz,b.byteLength-ds);break}o+=8+sz+(sz&1)}
+  const bps=bits/8,n=Math.floor(dl/(bps*nc));if(!n)throw 0;ch=[new Float32Array(n),new Float32Array(n)];for(let i=0;i<n;i++)for(let c=0;c<2;c++){const p=ds+(i*nc+Math.min(c,nc-1))*bps;ch[c][i]=fm===3?b.getFloat32(p,true):bits===16?b.getInt16(p,true)/32768:bits===24?((b.getUint8(p)|b.getUint8(p+1)<<8|b.getInt8(p+2)<<16)/8388608):b.getInt32(p,true)/2147483648}}
+ else{const r=await decodePCM48(t.file);ch=[r[0],r[1]||r[0]];sr=48000}
+ const B=Math.round(sr*.4),st=Math.round(sr*.1),pw=[];for(let s=0;s+B<=ch[0].length;s+=st){let a=0;for(let i=s;i<s+B;i++){const x=ch[0][i],y=ch[1][i];a+=x*x+y*y}pw.push(a/B)}
+ let g=pw.filter(p=>p>1e-5);if(!g.length)throw 0;const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,rel=mean(g)*.1;g=g.filter(p=>p>rel);t.vref=clamp(-.691+10*lg(mean(g)),-40,-3)}catch(e){t.vref=undefined;t.vrefB=2}}
 const vuRef=()=>S.vuAuto?M.aref:S.vuRef;
 const vuGeo=p=>{const two=p.w/p.h>1.2;return two?[[0,0,p.w/2,p.h],[p.w/2,0,p.w/2,p.h]]:[[0,0,p.w,p.h/2],[0,p.h/2,p.w,p.h/2]]};
 function vuDim(x,y,w,h){const R=Math.max(24,Math.min((w/2-8)/.766-26,h*.8-34));return{px:x+w/2,py:y+h*.82,R}}
 const arcP=(g,px,py,r,f0,f1)=>{g.beginPath();g.arc(px,py,r,vang(f0)-VA,vang(f1)-VA)};
 PD.vu={canvas:true,init(p){const c1=addChip(p,'',()=>{if(S.vuAuto){S.vuAuto=false}else{const i=VUREFS.indexOf(S.vuRef);S.vuRef=VUREFS[(i+1)%VUREFS.length]}upd();save()});c1.title='0VUに対応するdBFS（クリックで切替）';
-  const c2=addChip(p,'',()=>{S.vuResp=(S.vuResp+1)%4;upd();save()});c2.title='針の反応速度';const c3=addChip(p,'自動',()=>{S.vuAuto=!S.vuAuto;upd();save()},S.vuAuto);c3.title='曲のラウドネスに合わせて0VUを自動調整';
+  const c2=addChip(p,'',()=>{S.vuResp=(S.vuResp+1)%4;upd();save()});c2.title='針の反応速度';const c3=addChip(p,'自動',()=>{S.vuAuto=!S.vuAuto;upd();save()},S.vuAuto);c3.title='曲全体のラウドネスから0VUを自動で決定';
   const upd=()=>{c1.textContent=S.vuAuto?'基準 自動':'基準 '+S.vuRef;c2.textContent='反応 '+VURN[S.vuResp];c3.setAttribute('aria-pressed',S.vuAuto)};upd();p.vt=['−∞','−∞'];p.vd=[-40,-40]},
  rs(p){p.grs=vuGeo(p).map(([x,y,w])=>{const g=p.g.createLinearGradient(x+12,0,x+w-12,0);g.addColorStop(0,C.acc2);g.addColorStop(.45,C.acc);g.addColorStop(.7,'#ffb340');g.addColorStop(.86,'#ff453a');g.addColorStop(1,'#ff453a');return g})},
  bg(p){const g=p.gb;vuGeo(p).forEach(([x,y,w,h],ci)=>{const{px,py,R}=vuDim(x,y,w,h);g.lineCap='round';
