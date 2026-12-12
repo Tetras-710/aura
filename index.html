@@ -1153,6 +1153,10 @@ body.lite #proBox .panel{background:var(--solid)!important}
 }
 @media (max-width:699px){#proBox{gap:14px}#proBox .panel{border-radius:28px!important}}
 
+/* v72: CD rotation locked to 30fps (9s/rev -> 270 steps) */
+.disc,.disc.pic{animation-timing-function:steps(270,end)!important}
+.disc.drop{animation-timing-function:steps(270,end),cubic-bezier(.2,.8,.25,1)!important}
+
 /* ---- v71: detail mode — spectrum+EQ merged card, taller half-width spectrogram + oscilloscope ---- */
 #proBox .panel[data-id=spec]{height:630px}
 #proBox .panel.sub[data-id=eq]{position:relative;height:240px;flex:none;grid-column:auto!important;border:0!important;border-top:1px solid var(--gbd)!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin:0!important}
