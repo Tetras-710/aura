@@ -1773,11 +1773,15 @@ function pcmToWav(chs,sr){const nc=chs.length,len=chs[0].length,buf=new ArrayBuf
 // ---- codec fallback: native -> decodeAudioData -> registered decoders
 let avW=null,avId=0;const avP={};
 // ---- 曲名ブロックをCDの右端に合わせる（機種ごとの隙間ズレ対策）
-function fitNt(){try{const c=document.querySelector('.dcell'),nt=c&&c.querySelector('.np.dsk .nt'),dk=c&&c.querySelector('.deck'),ds=dk&&dk.querySelector('.disc'),jk=dk&&dk.querySelector('.jk');if(!nt||!dk||!jk)return;nt.style.removeProperty('left');
- const cr=c.getBoundingClientRect(),nr=nt.getBoundingClientRect(),jr=jk.getBoundingClientRect();if(nr.top>=jr.bottom-6)return;
- let right=jr.right;if(ds){const w=ds.offsetWidth,l=(ds.offsetLeft||0)+(dk.offsetLeft||0);const dr=ds.getBoundingClientRect();right=Math.max(jr.right,dr.right)}
- const want=right-cr.left+22;if(c.clientWidth-want<150)return;if(Math.abs(want-(nr.left-cr.left))>3)nt.style.setProperty('left',want+'px','important')}catch(e){}}
-{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitNt)};addEventListener('resize',go);setInterval(fitNt,900);setTimeout(fitNt,300)}
+function fitNt(){try{const c=document.querySelector('.dcell'),nt=c&&c.querySelector('.np.dsk .nt'),dk=c&&c.querySelector('.deck'),ds=dk&&dk.querySelector('.disc'),jk=dk&&dk.querySelector('.jk');if(!nt||!dk||!jk)return;const cur=nt.style.getPropertyValue('left');nt.style.removeProperty('left');
+ const cr=c.getBoundingClientRect(),nr=nt.getBoundingClientRect(),jr=jk.getBoundingClientRect();
+ const restore=()=>{if(cur)nt.style.setProperty('left',cur,'important')};
+ if(nr.top>=jr.bottom-6)return;
+ const right=jr.right+jr.width*.62;
+ const want=Math.round(right-cr.left+22);if(c.clientWidth-want<150)return;
+ const prev=parseFloat(cur);if(!isNaN(prev)&&Math.abs(want-prev)<=10){restore();return}
+ if(Math.abs(want-(nr.left-cr.left))>3)nt.style.setProperty('left',want+'px','important')}catch(e){}}
+{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitNt)};addEventListener('resize',go);setInterval(fitNt,2500);setTimeout(fitNt,300)}
 function avDecode(buf,onHead){return new Promise((res,rej)=>{try{if(!avW){const src=document.getElementById('avsrc').textContent;avW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));avW.onmessage=e=>{const d=e.data,p=avP[d.id];if(!p)return;if(d.head){p.onHead&&p.onHead(d);return}delete avP[d.id];d.err?p.rej(d.err):p.res({sampleRate:d.sr,channels:d.ch})};avW.onerror=e=>{for(const k in avP){avP[k].rej(e.message||'worker');delete avP[k]}try{avW.terminate()}catch(x){}avW=null}}const id=++avId;avP[id]={res,rej,onHead};avW.postMessage({id,buf,early:!!onHead},[buf])}catch(e){rej(e)}})}
 let silU=null;function unlockA(){try{initAC();resumeAC()}catch(x){}try{if(!A.paused||A.getAttribute('src'))return;if(!silU)silU=URL.createObjectURL(headWav([new Float32Array(480),new Float32Array(480)],48000,480));A.muted=true;A.src=silU;const p=A.play();const un=()=>{A.muted=false};p&&p.then(()=>{if(A.currentSrc===silU)A.pause();un()},un)}catch(x){}}
 let wantPlay=false;['pointerdown','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{unlockA();if(wantPlay&&ev!=='keydown'){wantPlay=false;setTimeout(()=>doPlay(),0)}},{capture:true,passive:true}));
