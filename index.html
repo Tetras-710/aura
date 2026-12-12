@@ -1339,7 +1339,7 @@ function initAC(){if(ac)return;const Ctx=window.AudioContext||window.webkitAudio
  n.pol=c.createGain();n.spl=c.createChannelSplitter(2);n.mrg=c.createChannelMerger(2);n.ow=[[0,0],[0,1],[1,0],[1,1]].map(([i,o])=>{const g=c.createGain();n.spl.connect(g,i);g.connect(n.mrg,0,o);return g});
  n.mon=c.createGain();n.lim=c.createDynamicsCompressor();n.lim.threshold.value=-1;n.lim.knee.value=0;n.lim.ratio.value=20;n.lim.attack.value=.003;n.lim.release.value=.12;
  n.tap=c.createGain();n.fade=c.createGain();n.master=c.createGain();
- let x=n.src;x.connect(n.pre);x=n.pre;for(const b of n.eq){x.connect(b);x=b}x.connect(n.pol);n.pol.connect(n.spl);n.mrg.connect(n.mon);n.lim.connect(n.tap);n.tap.connect(n.fade);n.fade.connect(n.master);n.master.connect(c.destination);
+ n.ag=c.createGain();n.src.connect(n.ag);n.ag.connect(n.pre);let x=n.pre;for(const b of n.eq){x.connect(b);x=b}x.connect(n.pol);n.pol.connect(n.spl);n.mrg.connect(n.mon);n.lim.connect(n.tap);n.tap.connect(n.fade);n.fade.connect(n.master);n.master.connect(c.destination);
  const an=(sz)=>{const a=c.createAnalyser();a.fftSize=sz;a.smoothingTimeConstant=0;return a};
  n.S=c.createAnalyser();n.S.fftSize=S.fft;n.S.smoothingTimeConstant=S.smooth;n.S.minDecibels=-120;n.S.maxDecibels=0;n.tap.connect(n.S);
  const sp=c.createChannelSplitter(2);n.tap.connect(sp);n.L=an(4096);n.R=an(4096);sp.connect(n.L,0);sp.connect(n.R,1);
@@ -1808,19 +1808,26 @@ function avDecode(buf,onHead){return new Promise((res,rej)=>{try{if(!avW){const 
 let silU=null;function unlockA(){try{initAC();resumeAC()}catch(x){}try{if(!A.paused||A.getAttribute('src'))return;if(!silU)silU=URL.createObjectURL(headWav([new Float32Array(480),new Float32Array(480)],48000,480));A.muted=true;A.src=silU;const p=A.play();const un=()=>{A.muted=false};p&&p.then(()=>{if(A.currentSrc===silU)A.pause();un()},un)}catch(x){}}
 let wantPlay=false;['pointerdown','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{unlockA();if(wantPlay&&ev!=='keydown'){wantPlay=false;setTimeout(()=>doPlay(),0)}},{capture:true,passive:true}));
 function headWav(chs,sr,total){const n=chs[0].length,tot=Math.max(total,n),buf=new ArrayBuffer(44+tot*4),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+tot*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,tot*4,true);const L=chs[0],R=chs[1],c=x=>Math.round((x<-1?-1:x>1?1:x)*32767);for(let i=0;i<n;i++){v.setInt16(44+i*4,c(L[i]),true);v.setInt16(46+i*4,c(R[i]),true)}return new Blob([buf],{type:'audio/wav'})}
-let bridge=null;function killBridge(){if(!bridge)return;try{bridge.src.stop()}catch(e){}try{bridge.src.disconnect();bridge.gb.disconnect()}catch(e){}bridge=null}
+let bridge=null;function killBridge(){try{if(NN.ag){NN.ag.gain.cancelScheduledValues(0);NN.ag.gain.value=1}}catch(e){}if(!bridge)return;try{bridge.src.stop()}catch(e){}try{bridge.src.disconnect();bridge.gb.disconnect()}catch(e){}bridge=null}
 function bridgeSlice(ab,startSec,durSec){try{if(!ab||ab.byteLength<1000||!ac)return null;const sr=48000,v=new Int16Array(ab,44,(ab.byteLength-44)>>1),s0=Math.max(0,Math.floor(startSec*sr)),n=Math.min(Math.floor(durSec*sr),(v.length>>1)-s0);if(n<=0)return null;const b=ac.createBuffer(2,n,sr),L=b.getChannelData(0),R=b.getChannelData(1);for(let i=0;i<n;i++){L[i]=v[2*(s0+i)]/32768;R[i]=v[2*(s0+i)+1]/32768}return{b,s0:s0/sr}}catch(e){return null}}
-async function swapBridge(t,w,keep,ab){const g0=gen;const lead=.05,pos=A.currentTime,sl=bridgeSlice(ab,pos+lead,1.2);alog('bridge try pos='+pos.toFixed(2)+' sl='+!!sl+' st='+(ac&&ac.state));if(!sl||!ac||ac.state!=='running'||!NN.pre)return false;
+async function swapBridge(t,w,keep,ab){const g0=gen,wt=ms=>new Promise(r=>setTimeout(r,ms));const lead=.05,pos=A.currentTime,sl=bridgeSlice(ab,pos+lead,7);alog('bridge try pos='+pos.toFixed(2)+' sl='+!!sl+' st='+(ac&&ac.state));if(!sl||!ac||ac.state!=='running'||!NN.pre||!NN.ag)return false;
  const when=ac.currentTime+lead,src=ac.createBufferSource(),gb=ac.createGain();src.buffer=sl.b;gb.gain.value=1;src.connect(gb);gb.connect(NN.pre);src.start(when);bridge={src,gb};
+ const bp=()=>sl.s0+(ac.currentTime-when),dead=()=>g0!==gen||!bridge||bridge.src!==src;
  const old=url;url=URL.createObjectURL(w);if(!keep){t.partial=false;decFrac=1}t.waitSw=false;seekHold=null;seekKey='';
- await new Promise(r=>setTimeout(r,lead*1000));if(g0!==gen||!bridge||bridge.src!==src){killBridge();return true}
- A.pause();pendT=0;A.src=url;
- const ready=await new Promise(r=>{const ok=()=>{A.removeEventListener('canplay',ok);r(true)};A.addEventListener('canplay',ok);setTimeout(()=>{A.removeEventListener('canplay',ok);r(false)},1500)});
- if(g0!==gen||!bridge||bridge.src!==src){killBridge();return true}
- const el=ac.currentTime-when;alog('bridge ready='+ready+' el='+el.toFixed(3));if(!ready||el>1.0){killBridge();pendT=sl.s0+Math.max(0,el);A.currentTime=pendT;pendT=0;A.play().catch(()=>{});return true}
- try{A.currentTime=sl.s0+el+.05}catch(e){}
- try{await A.play()}catch(e){}
- const now=ac.currentTime;gb.gain.cancelScheduledValues(now);gb.gain.setValueAtTime(1,now);gb.gain.linearRampToValueAtTime(0,now+.03);setTimeout(()=>{if(bridge&&bridge.src===src)killBridge()},120);
+ await wt(lead*1000);if(dead()){killBridge();return true}
+ NN.ag.gain.cancelScheduledValues(0);NN.ag.gain.value=0;A.pause();pendT=0;A.src=url;
+ const ready=await new Promise(r=>{const ok=()=>{A.removeEventListener('canplay',ok);r(true)};A.addEventListener('canplay',ok);setTimeout(()=>{A.removeEventListener('canplay',ok);r(false)},2500)});
+ if(dead()){killBridge();return true}
+ let ok=false,d=9;
+ if(ready){try{await A.play()}catch(e){}
+  for(let k=0;k<6&&!dead()&&ac.currentTime-when<5.8;k++){
+   await new Promise(r=>{const f=()=>{A.removeEventListener('seeked',f);r()};A.addEventListener('seeked',f);setTimeout(f,900);try{A.currentTime=bp()+.12}catch(e){r()}});
+   await wt(120);if(dead())break;d=A.currentTime-bp();alog('bridge align k='+k+' d='+(d*1000).toFixed(0)+'ms');if(Math.abs(d)<.03&&!A.paused){ok=true;break}}}
+ if(dead()){killBridge();return true}
+ if(!ready||A.paused){try{A.currentTime=bp()+.1}catch(e){}try{await A.play()}catch(e){}}
+ const now=ac.currentTime,X=.045;NN.ag.gain.cancelScheduledValues(now);NN.ag.gain.setValueAtTime(0,now);NN.ag.gain.linearRampToValueAtTime(1,now+X);gb.gain.cancelScheduledValues(now);gb.gain.setValueAtTime(1,now);gb.gain.linearRampToValueAtTime(0,now+X);
+ alog('bridge swap ok='+ok+' d='+(d*1000).toFixed(0)+'ms');
+ setTimeout(()=>{if(bridge&&bridge.src===src)killBridge()},X*1000+120);
  setTimeout(()=>old&&URL.revokeObjectURL(old),3000);seekKey='';return true}
 let seekHold=null;async function swapWav(t,w,keep,ab){const was0=!window.NOBR&&!A.paused&&ac&&ac.state==='running'&&!t.waitSw;if(was0&&ab&&NN.pre){try{if(await swapBridge(t,w,keep,ab))return}catch(e){killBridge()}}
  const was=!A.paused||t.waitSw,fd=ac&&NN.fade&&was;if(fd){try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setTargetAtTime(0,ac.currentTime,.006)}catch(e){}await new Promise(r=>setTimeout(r,40))}
