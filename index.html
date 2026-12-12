@@ -1985,7 +1985,7 @@ function brakeTick(dt){if(scr){scTick(dt);return}
 function armDown(){skipPop=!A.paused?false:true;popSound('drop');doPlay()}
 function armUp(){if(!A.paused){skipPop=true;popSound('lift');doPause()}}
 let outV=.35,outT=0;
-function setOut(v,mv){const d=$('#deck');outV=clamp(v,0,1);if(!d)return;d.classList.toggle('mv',!!mv);d.style.setProperty('--out',outV.toFixed(3))}
+let fastUntil=0;function setOut(v,mv){const d=$('#deck');outV=clamp(v,0,1);fastUntil=performance.now()+1300;if(!d)return;d.classList.toggle('mv',!!mv);d.style.setProperty('--out',outV.toFixed(3))}
 function restOut(){const dk=$('#deck');if(!dk)return;if(ldOn)return;if(dk.classList.contains('pk')&&introOn()&&!document.body.classList.contains('playing'))return;setOut(document.body.classList.contains('playing')?1:.3)}
 function settleOut(){clearTimeout(outT);if(outV>=.6){setOut(1);if(A.paused&&cur>=0)armDown()}else{setOut(.35);if(!A.paused)armUp()}}
 function bindDeck(){const dk=$('#deck'),disc=$('.disc'),hit=$('#armHit')||document.createElement('i'),arm=$('#arm')||document.createElement('i');if(!dk)return;
@@ -2025,8 +2025,8 @@ sk.onpointerleave=()=>{$('#tip').style.opacity=0};sk.onpointerup=e=>{if(scrub!=n
 // ================= main loop =================
 let lastT=0,avg=16,lowN=0,tick=0,anT=0,lastAn=0,shOpen=false;new MutationObserver(()=>{const o=document.body.classList.contains('sheet');if(o!==shOpen){shOpen=o;if(!o)for(const id in P)P[id].dirty=true}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 let sortSk=0;function frame(t){requestAnimationFrame(frame);if(document.hidden){lastT=0;return}
- const tg=qlevel>=2||S.fps==='30'?31:(S.fps==='60'||S.fps==='auto')?14:0,dt=t-lastT;if(lastT&&dt<tg)return;const d=lastT?Math.min(dt,100)/1000:.016;lastT=t;
- if(S.fps==='auto'&&d>0){avg=avg*.95+Math.min(dt,100)*.05;if(avg>22){if(++lowN>90&&qlevel<2){qlevel=2;lowN=0;avg=16;applyTheme();sizeAll();toast('処理落ちが続いたため30fpsに下げました（設定で戻せます）')}}else lowN=0}
+ const fastNow=!!scr||braking||brakeOn||dragArm||scrub!=null||t<fastUntil||!!document.querySelector('.deck.mv,.deck.swo,.disc.drop,.deck.drag'),tg=qlevel>=2||S.fps==='30'?31:(S.fps==='60'||S.fps==='auto')?(fastNow?14:31):0,dt=t-lastT;if(fastNow)fastUntil=Math.max(fastUntil,t+500);if(lastT&&dt<tg)return;const d=lastT?Math.min(dt,100)/1000:.016;lastT=t;
+ if(S.fps==='auto'&&d>0&&tg===14){avg=avg*.95+Math.min(dt,100)*.05;if(avg>22){if(++lowN>90&&qlevel<2){qlevel=2;lowN=0;avg=16;applyTheme();sizeAll();toast('処理落ちが続いたため30fpsに下げました（設定で戻せます）')}}else lowN=0}
  brakeTick(d);playingNow=!A.paused||!!scr;anT+=d;const an=anT>=.0139||!lastAn;if(an){if(ac)NN.S.smoothingTimeConstant=Math.pow(S.smooth,Math.min(anT,.1)*60);analyze(anT);lastAn=1}const active=playingNow||idleT<1.6;
  if(shOpen){anT=0;drawSeek();return}
  if(window.sorting&&(sortSk=(sortSk+1)%3)){if(an)anT=0;return}
