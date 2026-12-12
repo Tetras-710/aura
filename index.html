@@ -1112,8 +1112,8 @@ body.selmode .qrow .qa,body.selmode .qrow .qmo{display:none!important}
 /* v60: detail cards split by column: meters under the player, source info under the queue */
 @container (min-width:901px){
 .lcol{display:contents}
-.nw{grid-template-rows:minmax(0,1fr) auto!important}
-.dcell{grid-column:1;grid-row:1}.qside{grid-column:2;grid-row:1}
+.nw{grid-template-rows:auto auto!important;align-content:start}
+.dcell{grid-column:1;grid-row:1;aspect-ratio:600/340;height:auto!important;min-height:0;align-self:start}.qside{grid-column:2;grid-row:1;contain:size}
 .pcw:not(.pcw2){grid-column:1;grid-row:2}.pcw2{grid-column:2;grid-row:2}
 .pcw2{padding:18px 20px 20px}
 }
@@ -1165,9 +1165,10 @@ body.lite #proBox .panel{background:var(--solid)!important}
 #pcards i.g2 .mg{min-height:58px}
 #pcards b{font-variant-numeric:tabular-nums}
 #pcards b small.sb{height:14px;line-height:14px;white-space:nowrap;overflow:hidden}
-.dcell>canvas.bgs{position:absolute;left:-4%;right:-4%;bottom:-6%;width:108%;height:64%;pointer-events:none;z-index:0;image-rendering:auto;-webkit-mask-image:linear-gradient(to top,#000 25%,transparent 100%);mask-image:linear-gradient(to top,#000 25%,transparent 100%)}
-.dcell>canvas.bgs.a{filter:blur(14px) saturate(1.5);opacity:.85;transform:scaleY(1.15);transform-origin:bottom}
-.dcell>canvas.bgs.b{filter:blur(3px);opacity:.4;height:50%}
+.dcell>canvas.bgs{position:absolute;left:-6%;bottom:-8%;width:112%;height:62%;pointer-events:none;z-index:0}
+.dcell>canvas.bgs.a{filter:blur(16px);opacity:.55}
+.dcell>canvas.bgs.b{filter:blur(12px);opacity:.5}
+.dcell>canvas.bgs.c{filter:blur(9px);opacity:.45}
 .dcell>.np,.dcell>.hctl{z-index:1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1379,18 +1380,20 @@ function calcI(){const ab=Math.pow(10,.0691-7),a=LB.blocks.filter(e=>e>ab);if(a.
  const s=LB.sts.filter(v=>v>-70);if(s.length>2){const m=LU(s.reduce((x,v)=>x+Math.pow(10,(v+.691)/10),0)/s.length)-20,t=s.filter(v=>v>m).sort((x,y)=>x-y);if(t.length>2)M.lra=t[Math.floor(.95*(t.length-1))]-t[Math.floor(.1*(t.length-1))]}}
 // spectrum ranges
 const RG={},OCT=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
-const BG={v:new Float32Array(64),c:[],t:0,col:['#6af','#a6f'],idle:false};
+const BG={e:[0,0,0],ph:0,c:[],t:0,idle:false};
 function bgSp(dt){try{const dc=document.querySelector('.dcell');if(!dc)return;
  if(!S.bgSp){if(BG.c.length){BG.c.forEach(c=>c.remove());BG.c=[]}return}
- if(!BG.c.length||!BG.c[0].isConnected){BG.c.forEach(c=>c.remove());BG.c=['bgs a','bgs b'].map(k=>{const c=document.createElement('canvas');c.className=k;c.width=64;c.height=24;dc.insertBefore(c,dc.firstChild);return c})}
+ if(!BG.c.length||!BG.c[0].isConnected){BG.c.forEach(c=>c.remove());BG.c=['a','b','c'].map(k=>{const c=document.createElement('canvas');c.className='bgs '+k;c.width=96;c.height=40;dc.insertBefore(c,dc.firstChild);return c})}
  const on=specOK&&playingNow;if(!on&&BG.idle)return;
- const now=performance.now();if(now-BG.t>1200){BG.t=now;const cs=getComputedStyle(document.documentElement);BG.col=[cs.getPropertyValue('--acc').trim()||'#6af',cs.getPropertyValue('--acc2').trim()||'#a6f']}
- const sv=on?spVals():null,N=64,v=BG.v;let mx=0;
- for(let i=0;i<N;i++){let tg=0;if(sv){const x=i/(N-1)*29,j=Math.floor(x),f=x-j;tg=sv[j]*(1-f)+sv[Math.min(29,j+1)]*f}
-  const k=tg>v[i]?Math.min(1,dt*22):Math.min(1,dt*5);v[i]+=(tg-v[i])*k;if(v[i]<.004)v[i]=0;mx=Math.max(mx,v[i])}
- BG.idle=!on&&mx===0;
- for(const c of BG.c){const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);const gr=g.createLinearGradient(0,H,0,0);gr.addColorStop(0,BG.col[1]);gr.addColorStop(1,BG.col[0]);g.fillStyle=gr;
-  for(let i=0;i<N;i++){const h=Math.pow(v[i],.85)*H;if(h>.3)g.fillRect(i,H-h,.8,h)}}
+ const sv=on?spVals():null,E=BG.e;let mx=0;
+ const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=sv[i];return s/(b-a)};
+ const tg=sv?[avg(0,7),avg(7,18),avg(18,30)]:[0,0,0];
+ for(let k=0;k<3;k++){const r=tg[k]>E[k]?Math.min(1,dt*10):Math.min(1,dt*2.2);E[k]+=(tg[k]-E[k])*r;if(E[k]<.004)E[k]=0;mx=Math.max(mx,E[k])}
+ BG.idle=!on&&mx===0;BG.ph+=dt*(.25+mx*.9);
+ const cols=['#3fb8ff','#7be0b0','#a58cff'],base=[.62,.7,.78],amp=[.5,.42,.34],f=[1,1.7,2.6];
+ BG.c.forEach((c,k)=>{const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);g.fillStyle=cols[k];g.beginPath();g.moveTo(0,H);
+  const A=(.12+E[k]*1.1)*H*amp[k]*1.6;for(let x=0;x<=W;x+=2){const u=x/W*6.283;const y=H*base[k]-A*(Math.sin(u*f[k]*.5+BG.ph*(1+k*.5))+.6*Math.sin(u*f[k]*1.3-BG.ph*1.7+k*2));g.lineTo(x,y)}
+  g.lineTo(W,H);g.closePath();g.fill()})
 }catch(e){}}
 function spVals(){const nb=30,o=new Array(nb).fill(0);if(!specOK)return o;const r=ranges('smini',nb,false),lo=S.dbMin,k=1/(DBT-lo);for(let i=0;i<nb;i++)o[i]=clamp((bandAt(specDb,r,i)+tilt(r.fc[i])-lo)*k,0,1);return o}
 function ranges(key,nb,oct){const fmax=Math.min(20000,fs/2*.99),hz=fs/S.fft,k=[nb,oct,fs,S.fft].join();if(RG[key]&&RG[key].k===k)return RG[key];
