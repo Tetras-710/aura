@@ -1152,6 +1152,28 @@ body.lite #proBox .panel{background:var(--solid)!important}
 #proBox .panel[data-id=vu],#proBox .panel[data-id=peak],#proBox .panel[data-id=lufs]{grid-column:span 4!important}
 }
 @media (max-width:699px){#proBox{gap:14px}#proBox .panel{border-radius:28px!important}}
+
+/* ---- v71: detail mode — spectrum+EQ merged card, taller half-width spectrogram + oscilloscope ---- */
+#proBox .panel[data-id=spec]{height:630px}
+#proBox .panel.sub[data-id=eq]{position:relative;height:240px;flex:none;grid-column:auto!important;border:0!important;border-top:1px solid var(--gbd)!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+.panel.sub .pb{padding:0 8px 0 34px}
+.panel.sub .pcol .cvw,.panel.sub.pcol .cvw{min-height:40px}
+.panel.sub .eqs{position:relative;display:block;height:124px;padding:0;flex:none}
+.panel.sub .eb{position:absolute;top:0;left:calc(var(--lx,0)*100%);transform:translateX(-50%);width:44px;max-width:none;flex:none}
+.panel.sub .eb.pre{left:-22px;transform:none}
+.panel.sub .tk{height:80px}.panel.sub .tk::before{background:rgba(120,130,150,.38)}
+@media (max-width:699px){.panel.sub .pb{padding:0 8px}.panel.sub .eqs{display:flex;gap:2px;justify-content:space-between}.panel.sub .eb,.panel.sub .eb.pre{position:static;transform:none;width:auto;flex:1;max-width:34px}}
+@media (min-width:1000px){
+body:not(.edit) #proBox>.panel{grid-row:auto!important}
+body:not(.edit) #proBox .panel[data-id=spec]{order:1!important}
+body:not(.edit) #proBox .panel[data-id=sgram]{order:2!important;grid-column:span 6!important;height:480px}
+body:not(.edit) #proBox .panel[data-id=scope]{order:3!important;grid-column:span 6!important;height:480px}
+body:not(.edit) #proBox .panel[data-id=vu]{order:4!important}
+body:not(.edit) #proBox .panel[data-id=peak]{order:5!important}
+body:not(.edit) #proBox .panel[data-id=lufs]{order:6!important}
+body:not(.edit) #proBox .panel[data-id=vec]{order:7!important;grid-column:span 5!important;height:340px}
+body:not(.edit) #proBox .panel[data-id=tools]{order:8!important;grid-column:span 7!important;height:auto;min-height:340px}
+}
 #plcard{flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:auto}
 #plcard .plr{display:inline-flex;align-items:baseline;gap:8px;width:auto;padding:10px 14px;border-radius:18px;background:var(--inner);border:1px solid var(--gbd);color:var(--fg);font:inherit;cursor:pointer;text-align:left}
 #plcard .plr b{font:700 14px var(--ff)}#plcard .plr span{font:600 12px var(--fr);color:var(--mut)}
@@ -1317,7 +1339,7 @@ function sizeP(p){if(!p.cvw)return;const r=p.cvw.getBoundingClientRect(),w=Math.
  if(w===p.w&&h===p.h&&d===p.dpr)return;p.w=w;p.h=h;p.dpr=d;for(const c of[p.bg,p.fg]){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  p.g.setTransform(d,0,0,d,0,0);p.gb.setTransform(d,0,0,d,0,0);p.gradGen=0;p.rs&&p.rs(p);p.paintBg();p.dirty=true}
 const sizeAll=()=>{for(const id in P){P[id].dpr=0;sizeP(P[id])}};
-function applyLayout(){const g=$('#grid');let box=$('#proBox');if(!box){box=document.createElement('div');box.id='proBox'}layout.forEach(it=>{const p=P[it.id]||makePanel(it.id);(it.id==='now'?g:box).appendChild(p.el)});g.appendChild(box)}
+function applyLayout(){const g=$('#grid');let box=$('#proBox');if(!box){box=document.createElement('div');box.id='proBox'}layout.forEach(it=>{const p=P[it.id]||makePanel(it.id);if(it.id!=='eq')(it.id==='now'?g:box).appendChild(p.el)});if(P.spec&&P.eq){P.eq.el.classList.add('sub');P.spec.el.appendChild(P.eq.el)}g.appendChild(box)}
 function flip(fn){const els=$$('.panel:not([hidden])'),o=new Map(els.map(e=>[e,e.getBoundingClientRect()]));fn();
  for(const[e,r]of o){if(e.hidden)continue;const n=e.getBoundingClientRect(),dx=r.left-n.left,dy=r.top-n.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'})}}
 // ---- sheet + setting rows
@@ -1542,7 +1564,7 @@ PD.vec={canvas:true,init(p){p.body.insertAdjacentHTML('beforeend',`<div class="c
 const vv=p=>({cx:p.w/2,cy:(p.h-34)/2+4,R:Math.max(20,Math.min(p.w/2-26,(p.h-34)/2-14))});
 const EQP={'フラット':[0,0,0,0,0,0,0,0,0,0],'低音ブースト':[6,5,3,1,0,0,0,0,0,0],'高音ブースト':[0,0,0,0,0,0,1,3,5,6],'ボーカル':[-2,-1,0,2,4,4,3,1,0,-1],'ドンシャリ':[5,4,2,0,-2,-2,0,2,4,5],'ラウドネス':[6,4,1,0,-1,0,0,2,4,3],'ローカット':[-9,-6,-3,0,0,0,0,0,0,0]};
 PD.eq={canvas:true,static:true,init(p){p.body.classList.add('pcol');
-  const mk=(i,l)=>`<div class="eb${i<0?' pre':''}"><i class="v"></i><div class="tk" data-i="${i}"><i></i></div><span>${l}</span></div>`;
+  const mk=(i,l)=>`<div class="eb${i<0?' pre':''}" style="--lx:${i<0?0:(Math.log(EQF[i]/20)/Math.log(1000)).toFixed(4)}"><i class="v"></i><div class="tk" data-i="${i}"><i></i></div><span>${l}</span></div>`;
   p.body.insertAdjacentHTML('beforeend',`<div class="eqs">${mk(-1,'PRE')}${EQF.map((f,i)=>mk(i,f>=1000?f/1000+'k':f)).join('')}</div>`);
   const sel=document.createElement('select');sel.innerHTML='<option value="">プリセット</option>'+Object.keys(EQP).map(k=>`<option>${k}</option>`).join('');sel.onchange=()=>{if(sel.value){S.eq.g=EQP[sel.value].slice();S.eq.pre=0;eqSync()}sel.value=''};p.acts.appendChild(sel);
   addChip(p,'有効',b=>{S.eq.on=!S.eq.on;b.setAttribute('aria-pressed',S.eq.on);eqSync()},S.eq.on);
