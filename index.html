@@ -1165,6 +1165,10 @@ body.lite #proBox .panel{background:var(--solid)!important}
 #pcards i.g2 .mg{min-height:58px}
 #pcards b{font-variant-numeric:tabular-nums}
 #pcards b small.sb{height:14px;line-height:14px;white-space:nowrap;overflow:hidden}
+.dcell>canvas.bgs{position:absolute;left:-4%;right:-4%;bottom:-6%;width:108%;height:64%;pointer-events:none;z-index:0;image-rendering:auto;-webkit-mask-image:linear-gradient(to top,#000 25%,transparent 100%);mask-image:linear-gradient(to top,#000 25%,transparent 100%)}
+.dcell>canvas.bgs.a{filter:blur(14px) saturate(1.5);opacity:.85;transform:scaleY(1.15);transform-origin:bottom}
+.dcell>canvas.bgs.b{filter:blur(3px);opacity:.4;height:50%}
+.dcell>.np,.dcell>.hctl{z-index:1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></symbol>
@@ -1232,7 +1236,7 @@ const ic=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
 const MOB=matchMedia('(max-width:760px)');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const KEY='vela.v1';
-const D={pls:[],plCur:null,novaEarly:true,earlyV:2,auraConv:true,auraLossy:true,th:'auto',acc:'auto',accV:1,fps:'auto',dprc:'auto',fft:8192,smooth:.78,dbMin:-90,vuRef:-18,vuAuto:false,pro:false,vinyl:false,vinylAmt:.5,pops:false,popsV:1,npMode:'disc',accArt:false,trkTh:true,vuResp:2,lufsT:-14,lufsReset:true,persist:true,resume:true,wake:true,overview:true,ambient:true,lite:false,specMode:'bars',tilt:false,hold:true,scopeZ:1,scopeA:1,sgSpeed:2,vol:.8,muted:false,speed:1,pitch:true,shuffle:false,repeat:0,mon:'st',pol:false,dim:false,lim:false,eq:{on:true,pre:0,g:[0,0,0,0,0,0,0,0,0,0]},layout:null,order:[],last:{id:null,t:0}};
+const D={bgSp:true,pls:[],plCur:null,novaEarly:true,earlyV:2,auraConv:true,auraLossy:true,th:'auto',acc:'auto',accV:1,fps:'auto',dprc:'auto',fft:8192,smooth:.78,dbMin:-90,vuRef:-18,vuAuto:false,pro:false,vinyl:false,vinylAmt:.5,pops:false,popsV:1,npMode:'disc',accArt:false,trkTh:true,vuResp:2,lufsT:-14,lufsReset:true,persist:true,resume:true,wake:true,overview:true,ambient:true,lite:false,specMode:'bars',tilt:false,hold:true,scopeZ:1,scopeA:1,sgSpeed:2,vol:.8,muted:false,speed:1,pitch:true,shuffle:false,repeat:0,mon:'st',pol:false,dim:false,lim:false,eq:{on:true,pre:0,g:[0,0,0,0,0,0,0,0,0,0]},layout:null,order:[],last:{id:null,t:0}};
 let S;
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null')||{};S=Object.assign(structuredClone(D),j);S.speed=1;S.pitch=true;S.vinyl=false;S.pops=false;S.eq=Object.assign(structuredClone(D.eq),j.eq||{});if(!Array.isArray(S.eq.g)||S.eq.g.length!==10)S.eq.g=D.eq.g.slice()}catch(e){S=structuredClone(D)}
 let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(saveNow,250)};
@@ -1375,6 +1379,19 @@ function calcI(){const ab=Math.pow(10,.0691-7),a=LB.blocks.filter(e=>e>ab);if(a.
  const s=LB.sts.filter(v=>v>-70);if(s.length>2){const m=LU(s.reduce((x,v)=>x+Math.pow(10,(v+.691)/10),0)/s.length)-20,t=s.filter(v=>v>m).sort((x,y)=>x-y);if(t.length>2)M.lra=t[Math.floor(.95*(t.length-1))]-t[Math.floor(.1*(t.length-1))]}}
 // spectrum ranges
 const RG={},OCT=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+const BG={v:new Float32Array(64),c:[],t:0,col:['#6af','#a6f'],idle:false};
+function bgSp(dt){try{const dc=document.querySelector('.dcell');if(!dc)return;
+ if(!S.bgSp){if(BG.c.length){BG.c.forEach(c=>c.remove());BG.c=[]}return}
+ if(!BG.c.length||!BG.c[0].isConnected){BG.c.forEach(c=>c.remove());BG.c=['bgs a','bgs b'].map(k=>{const c=document.createElement('canvas');c.className=k;c.width=64;c.height=24;dc.insertBefore(c,dc.firstChild);return c})}
+ const on=specOK&&playingNow;if(!on&&BG.idle)return;
+ const now=performance.now();if(now-BG.t>1200){BG.t=now;const cs=getComputedStyle(document.documentElement);BG.col=[cs.getPropertyValue('--acc').trim()||'#6af',cs.getPropertyValue('--acc2').trim()||'#a6f']}
+ const sv=on?spVals():null,N=64,v=BG.v;let mx=0;
+ for(let i=0;i<N;i++){let tg=0;if(sv){const x=i/(N-1)*29,j=Math.floor(x),f=x-j;tg=sv[j]*(1-f)+sv[Math.min(29,j+1)]*f}
+  const k=tg>v[i]?Math.min(1,dt*22):Math.min(1,dt*5);v[i]+=(tg-v[i])*k;if(v[i]<.004)v[i]=0;mx=Math.max(mx,v[i])}
+ BG.idle=!on&&mx===0;
+ for(const c of BG.c){const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);const gr=g.createLinearGradient(0,H,0,0);gr.addColorStop(0,BG.col[1]);gr.addColorStop(1,BG.col[0]);g.fillStyle=gr;
+  for(let i=0;i<N;i++){const h=Math.pow(v[i],.85)*H;if(h>.3)g.fillRect(i,H-h,.8,h)}}
+}catch(e){}}
 function spVals(){const nb=30,o=new Array(nb).fill(0);if(!specOK)return o;const r=ranges('smini',nb,false),lo=S.dbMin,k=1/(DBT-lo);for(let i=0;i<nb;i++)o[i]=clamp((bandAt(specDb,r,i)+tilt(r.fc[i])-lo)*k,0,1);return o}
 function ranges(key,nb,oct){const fmax=Math.min(20000,fs/2*.99),hz=fs/S.fft,k=[nb,oct,fs,S.fft].join();if(RG[key]&&RG[key].k===k)return RG[key];
  const lo=new Float32Array(nb),hi=new Float32Array(nb),fc=new Float32Array(nb);
@@ -1407,7 +1424,7 @@ PD.now={init(p){p.body.innerHTML=`<div class="nw"><div class="lcol"><div class="
   const dc=p.body.querySelector(".hctl"),mk=(t,fn,pr)=>{const b=document.createElement('button');b.className='ibtn';b.innerHTML=IC_[t]+'<span>'+t+'</span>';b.setAttribute('aria-label',t);if(pr!==undefined)b.setAttribute('aria-pressed',!!pr);b.onclick=()=>fn(b);dc.appendChild(b);return b};
   
   const fb=mk('表示',()=>jfOpen());const fd=mk('CD',()=>jfOpen('cd'));fd.title='CDを前面に表示（CDをダブルクリック）';fb.title='ジャケットを前面に表示（Zキー／ジャケットをダブルクリック）';const cb=mk('ジャケ',()=>{if(cur<0)return toast('先に曲を追加してください');pickCover(tracks[cur])});cb.title='ジャケット画像を設定（画像を盤や曲にドロップでもOK）';$('#fc').onchange=e=>{const f=e.target.files[0];e.target.value='';const t=coverT||tracks[cur];coverT=null;if(f&&t)askCover(t,f)}},
- draw(p,dt){const c=$('#nvc'),dk=$('#deck');if(!dk)return;const arm=$('#arm'),dur=A.duration||0;
+ draw(p,dt){bgSp(dt||.016);const c=$('#nvc'),dk=$('#deck');if(!dk)return;const arm=$('#arm'),dur=A.duration||0;
   if(arm&&!dragArm){const deg=(!scr&&A.paused)||!dur||cur<0?-81.6:-41.2+23.2*clamp((scr?scr.sp:A.currentTime)/dur,0,1);if(Math.abs(deg-(p.ad||0))>.03){p.ad=deg;arm.style.transform=`rotate(${deg}deg)`}}
   const run=specOK&&playingNow;let bs=0;if(run){const hz=fs/S.fft,i0=Math.max(1,Math.floor(40/hz)),i1=Math.ceil(150/hz);let s=0;for(let i=i0;i<=i1;i++)s+=specDb[i];bs=clamp((s/(i1-i0+1)+75)/45,0,1)}
   p.bass+=(bs-p.bass)*Math.min(1,dt*14);if(Math.abs(p.bass-(p.bp||0))>.01){p.bp=p.bass;dk.style.setProperty('--bass',p.bass.toFixed(3))}
@@ -1936,7 +1953,7 @@ const numKeys=['fft','dbMin','vuRef','lufsT','smooth'];
 function setOpt(k,v){S[k]=numKeys.includes(k)?+v:v;if(k==='trkTh'){S.ambient=!!v;S.accArt=!!v}if(k==='tilt'||k==='dbMin')for(const id in P)P[id].paintBg();applyAudio();if(['th','acc','ambient','lite','accArt','trkTh'].includes(k))applyTheme();if(k==='dprc')sizeAll();if(k==='persist'&&!v)idbClr().catch(()=>{});if(k==='fft')for(const id in RG)delete RG[id];for(const id in P)P[id].dirty=true;toolsSync();save()}
 function openSettings(){const s=S,F=(l,k,o)=>row(l,R.seg(k,o,s[k])),T=(l,k,sub)=>row(l,R.tog(k,s[k]),sub);
  openSheet('設定',`<h4>外観</h4>${F('テーマ','th',[['auto','自動'],['dark','ダーク'],['light','ライト']])}${row('アクセント',R.seg('accM',[['auto','自動'],['pick','選択']],s.acc==='auto'?'auto':'pick'))}<div id="swaW" style="display:${s.acc==='auto'?'none':'block'}">${row('色',`<div class="swa" data-k="acc">${['#0a84ff','#ff375f','#30d158','#ff9f0a','#bf5af2','#40c8e0'].map(c=>`<button data-v="${c}" style="background:${c}" aria-pressed="${s.acc===c}" aria-label="${c}"></button>`).join('')}</div>`)}</div>${T('ジャケットの色に合わせる','trkTh','曲ごとに、画面全体の色・光彩・差し色を変えます')}${T('省電力デザイン','lite','ぼかしを無効にして軽くします')}
- <h4>パフォーマンス</h4>${F('描画フレームレート','fps',[['auto','自動（最大60）'],['60','60'],['30','30']])}${F('描画解像度','dprc',[['auto','自動'],['1','1×'],['1.5','1.5×'],['2','2×']])}${row('描画品質レベル',`<span>${qlevel} <button class="chip sm" id="qre">再評価</button></span>`,'自動モードで重いと判断すると段階的に軽くします')}
+ <h4>表示</h4>${T('背景スペクトラム','bgSp','プレイヤーの奥にぼかして流します')}<h4>パフォーマンス</h4>${F('描画フレームレート','fps',[['auto','自動（最大60）'],['60','60'],['30','30']])}${F('描画解像度','dprc',[['auto','自動'],['1','1×'],['1.5','1.5×'],['2','2×']])}${row('描画品質レベル',`<span>${qlevel} <button class="chip sm" id="qre">再評価</button></span>`,'自動モードで重いと判断すると段階的に軽くします')}
  ${row('FFTサイズ',R.sel('fft',[[2048,'2048 (軽い)'],[4096,'4096'],[8192,'8192 (標準)'],[16384,'16384'],[32768,'32768 (高精細)']],s.fft))}
  <h4>解析</h4>${row('スペクトラム下限',R.sel('dbMin',[[-70,'−70 dB'],[-90,'−90 dB'],[-110,'−110 dB']],s.dbMin))}${row('スペクトラム平滑化',R.sel('smooth',[[.5,'速い'],[.7,'やや速い'],[.78,'標準'],[.88,'なめらか']],s.smooth))}${T('曲ごとにラウドネスをリセット','lufsReset','オフなら連続して統合値を測ります')}
  <h4>再生とデータ</h4>${T('前回の続きから再開','resume')}${T('AURA: デコード中に先行再生（実験）','novaEarly','オフ＝デコード完了後に再生（プチノイズ回避）。オンは早く始まりますが端末によりノイズが出ます')}${T('取り込み時にAURAへ変換して保存','auraConv','WAV・FLACなどを約64kbpsのAURAにして容量を減らします。変換中も再生できます')}${T('MP3・AACなど非可逆も変換','auraLossy','もう一度変換されるため、わずかに音質が下がります')}${row('保存済みの曲を変換',`<button class="chip" id="convAll">実行</button>`)}${row('AURA変換のエラーログ',`<button class="chip" id="auraLogB">表示</button>`)}${T('再生中は画面を消さない','wake')}${T('波形オーバービュー','overview','短い曲のみ。長い曲はメモリ節約のため省略')}${T('曲を端末に保存','persist','次回開いてもキューが残ります')}${row('保存先',`<span style="color:var(--mut);font-size:12px;text-align:right">このブラウザの内部ストレージ<br>（クラウドには送られません）</span>`)}${row('保存容量',`<span id="stu" style="color:var(--mut)">…</span>`)}${row('保存した曲を削除',`<button class="chip" id="libClr">削除</button>`)}
