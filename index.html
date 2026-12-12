@@ -878,7 +878,7 @@ body.playing .np.swin .deck.sw .disc{animation-play-state:running,running!import
 
 /* v23 explicit emerge: disc rests slightly visible, then slides out and spins */
 @keyframes discIn{from{translate:calc(var(--s)*3.4) 0}to{translate:calc(var(--s)*.175) 0}}
-@keyframes discOut{from{translate:calc(var(--s)*.175) 0}to{translate:calc(var(--s)*.5) 0}}
+@keyframes discOut{from{translate:calc(var(--s)*.175) 0}to{translate:calc(var(--s)*.5*var(--out,1)) 0}}
 .np .deck.em .disc,.np.landing .deck.pk.em .disc,.np.swin .deck.sw.em .disc{transition:none!important;animation:spin 9s linear infinite paused,discOut 1.05s cubic-bezier(.25,.75,.25,1) calc(0s - var(--ee,0s)) both!important}
 body.playing .np .deck.em .disc,body.playing .np.landing .deck.pk.em .disc{animation-play-state:running,running!important}
 
@@ -1165,7 +1165,7 @@ body.f20 .deck{transition-timing-function:var(--e14)!important}
 body.f20 .deck.swo .disc,body.f20 .deck.swo .sh{transition-timing-function:var(--e18o)!important}
 body.f20 .np .deck .dwi .disc,body.f20 .np .deck .dwi .sh{transition-timing-function:var(--e18),var(--e14),var(--e14)!important}
 body.f20 .np.swap .deck{animation-timing-function:var(--e18)!important}
-@keyframes discOut20{from{translate:calc(var(--s)*.175) 0}to{translate:calc(var(--s)*.5) 0}}
+@keyframes discOut20{from{translate:calc(var(--s)*.175) 0}to{translate:calc(var(--s)*.5*var(--out,1)) 0}}
 @keyframes land20{0%{translate:-4% -92%;scale:1.75;opacity:0;filter:blur(20px) drop-shadow(0 70px 60px rgba(0,0,0,.6));animation-timing-function:steps(6,end)}
 28%{opacity:1;animation-timing-function:steps(1,end)}
 60%{translate:0 0;scale:1.07;filter:blur(2px) drop-shadow(0 28px 34px rgba(0,0,0,.5));animation-timing-function:steps(4,end)}
@@ -1179,6 +1179,8 @@ body .np .deck.em .disc,body .np.landing .deck.pk.em .disc,body .np.swin .deck.s
 body.f60 .np.landing .deck.pk .disc,body.f60 .np.swin .deck.sw .disc{animation-timing-function:steps(540,end),cubic-bezier(.16,.84,.3,1)!important}
 body.f60 .np .deck.em .disc,body.f60 .np.landing .deck.pk.em .disc,body.f60 .np.swin .deck.sw.em .disc{animation-timing-function:steps(540,end),cubic-bezier(.25,.75,.25,1)!important}
 body.f20 .np.landing .deck.pk .disc,body.f20 .np.swin .deck.sw .disc{animation-timing-function:steps(180,end),cubic-bezier(.16,.84,.3,1)!important}
+:root[data-th=dark] .dcell .dctl .btn:not(#play){background:rgba(255,255,255,.22)!important}
+:root[data-th=dark] .hctl .ibtn:not([aria-pressed=true]){background:rgba(255,255,255,.24)!important}
 body.f20{--f20e9:linear(0.000 0.00% 5.56%,0.137 5.56% 11.11%,0.308 11.11% 16.67%,0.527 16.67% 22.22%,0.720 22.22% 27.78%,0.821 27.78% 33.33%,0.877 33.33% 38.89%,0.913 38.89% 44.44%,0.937 44.44% 50.00%,0.955 50.00% 55.56%,0.968 55.56% 61.11%,0.978 61.11% 66.67%,0.985 66.67% 72.22%,0.990 72.22% 77.78%,0.994 77.78% 83.33%,0.997 83.33% 88.89%,0.999 88.89% 94.44%,1.000 94.44% 100.00%,1 100%);--f20e7:linear(0.000 0.00% 7.14%,0.181 7.14% 14.29%,0.428 14.29% 21.43%,0.699 21.43% 28.57%,0.831 28.57% 35.71%,0.894 35.71% 42.86%,0.931 42.86% 50.00%,0.955 50.00% 57.14%,0.971 57.14% 64.29%,0.982 64.29% 71.43%,0.990 71.43% 78.57%,0.995 78.57% 85.71%,0.998 85.71% 92.86%,0.999 92.86% 100.00%,1 100%);--f20o9:linear(0.000 0.00% 5.56%,0.003 5.56% 11.11%,0.012 11.11% 16.67%,0.028 16.67% 22.22%,0.050 22.22% 27.78%,0.079 27.78% 33.33%,0.115 33.33% 38.89%,0.158 38.89% 44.44%,0.207 44.44% 50.00%,0.264 50.00% 55.56%,0.326 55.56% 61.11%,0.396 61.11% 66.67%,0.471 66.67% 72.22%,0.552 72.22% 77.78%,0.637 77.78% 83.33%,0.726 83.33% 88.89%,0.818 88.89% 94.44%,0.910 94.44% 100.00%,1 100%);--f20e5:linear(0.000 0.00% 10.00%,0.095 10.00% 20.00%,0.295 20.00% 30.00%,0.513 30.00% 40.00%,0.683 40.00% 50.00%,0.802 50.00% 60.00%,0.885 60.00% 70.00%,0.941 70.00% 80.00%,0.976 80.00% 90.00%,0.994 90.00% 100.00%,1 100%);--f20u105:linear(0.000 0.00% 4.76%,0.145 4.76% 9.52%,0.293 9.52% 14.29%,0.435 14.29% 19.05%,0.561 19.05% 23.81%,0.665 23.81% 28.57%,0.745 28.57% 33.33%,0.806 33.33% 38.10%,0.852 38.10% 42.86%,0.887 42.86% 47.62%,0.914 47.62% 52.38%,0.935 52.38% 57.14%,0.952 57.14% 61.90%,0.965 61.90% 66.67%,0.975 66.67% 71.43%,0.983 71.43% 76.19%,0.989 76.19% 80.95%,0.993 80.95% 85.71%,0.996 85.71% 90.48%,0.999 90.48% 95.24%,1.000 95.24% 100.00%,1 100%);--f20i12:linear(0.000 0.00% 4.17%,0.204 4.17% 8.33%,0.374 8.33% 12.50%,0.510 12.50% 16.67%,0.615 16.67% 20.83%,0.696 20.83% 25.00%,0.760 25.00% 29.17%,0.809 29.17% 33.33%,0.848 33.33% 37.50%,0.879 37.50% 41.67%,0.904 41.67% 45.83%,0.924 45.83% 50.00%,0.941 50.00% 54.17%,0.954 54.17% 58.33%,0.965 58.33% 62.50%,0.974 62.50% 66.67%,0.980 66.67% 70.83%,0.986 70.83% 75.00%,0.990 75.00% 79.17%,0.994 79.17% 83.33%,0.996 83.33% 87.50%,0.998 87.50% 91.67%,0.999 91.67% 95.83%,1.000 95.83% 100.00%,1 100%);--f20i11:linear(0.000 0.00% 4.55%,0.221 4.55% 9.09%,0.401 9.09% 13.64%,0.541 13.64% 18.18%,0.647 18.18% 22.73%,0.727 22.73% 27.27%,0.788 27.27% 31.82%,0.835 31.82% 36.36%,0.871 36.36% 40.91%,0.900 40.91% 45.45%,0.923 45.45% 50.00%,0.941 50.00% 54.55%,0.955 54.55% 59.09%,0.967 59.09% 63.64%,0.976 63.64% 68.18%,0.983 68.18% 72.73%,0.988 72.73% 77.27%,0.992 77.27% 81.82%,0.995 81.82% 86.36%,0.998 86.36% 90.91%,0.999 90.91% 95.45%,1.000 95.45% 100.00%,1 100%);}
 body.f20 .disc,body.f20 .sh{transition-timing-function:var(--f20e9)!important}
 body.f20 .deck{transition-timing-function:var(--f20e7)!important}
