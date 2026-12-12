@@ -593,6 +593,7 @@ header#top .btn .i{width:22px;height:22px}
 .dcell,.qside,.pcw{position:relative;background:var(--gbg)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gsh)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border-radius:44px!important;overflow:hidden}
 .dcell::before,.qside::before,.pcw::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:7;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 66%,rgba(255,255,255,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
 :root[data-th=dark] .dcell::before,:root[data-th=dark] .qside::before,:root[data-th=dark] .pcw::before{background:linear-gradient(135deg,rgba(150,190,255,.9),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 64%,rgba(210,140,255,.75))}
+body:not(.pro-off) .nw{overflow:visible!important}
 /* ---- v70: curved glass cards (rim + soft inner band + top/bottom glints) ---- */
 :root[data-th=dark] body:not(.lite) :is(.dcell,.qside,.pcw){border-color:transparent!important;
  background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(255,255,255,.9),rgba(255,255,255,0)) 50% 2px/72% 9px no-repeat,radial-gradient(ellipse 52% 100% at 50% 100%,rgba(80,220,255,.85),rgba(80,220,255,0)) 56% calc(100% - 2px)/66% 8px no-repeat,linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 45%,rgba(120,220,255,.06))!important;
@@ -1125,7 +1126,7 @@ body.selmode .qrow .qa,body.selmode .qrow .qmo{display:none!important}
 /* v60: detail cards split by column: meters under the player, source info under the queue */
 @container (min-width:901px){
 .lcol{display:contents}
-.nw{grid-template-rows:auto auto!important;align-content:start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nw{grid-template-rows:auto auto!important;align-content:start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .dcell{grid-column:1;grid-row:1;min-height:0;align-self:start}.qside{grid-column:2;grid-row:1;contain:size}
 .pcw:not(.pcw2){grid-column:1;grid-row:2}.pcw2{grid-column:2;grid-row:2}
 .pcw2{padding:18px 20px 20px}
@@ -1217,7 +1218,7 @@ body.lite #proBox .panel{background:var(--solid)!important}
 <button class="btn" id="bPro" aria-label="詳細モード" title="詳細モード" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0M12 15.5l3.6-4.2M12 6.2v1.4M6.4 9l1 .9M17.6 9l-1 .9"/></svg></button>
 
 <button class="btn" id="bSet" aria-label="設定" title="設定"><svg class="i"><use href="#i-set"/></svg></button>
-<button class="btn" id="bFull" aria-label="全画面" title="全画面 (F)"><svg class="i"><use href="#i-full"/></svg></button>
+
 <button class="btn" id="bHelp" aria-label="ヘルプ" title="ショートカット (?)"><svg class="i"><use href="#i-help"/></svg></button></header>
 
 <div id="scroll"><div id="grid"></div></div>
@@ -2032,7 +2033,7 @@ $('#bHelp').onclick=()=>openSheet('ショートカット',`<div class="kbd">${HE
 $('#bSet').onclick=openSettings;
 const openAdd=()=>openSheet('音楽を追加',`<p style="color:var(--mut);margin:0 0 12px">ドラッグ＆ドロップでも追加できます。フォルダは中身をすべて読み込みます。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="aF" aria-pressed="true">ファイルを選ぶ</button><button class="chip" id="aD">フォルダを選ぶ</button><button class="chip" id="aT">デモ音源</button></div>`,sh=>{$('#aF').onclick=()=>{closeSheet();$('#fi').click()};$('#aD').onclick=()=>{closeSheet();$('#fd').click()};$('#aT').onclick=()=>{closeSheet();addDemo()}});
 $('#bAdd').onclick=openAdd;$('#fi').onchange=e=>{unlockA();addFiles([...e.target.files]);e.target.value=''};$('#fd').onchange=e=>{unlockA();addFiles([...e.target.files].sort(natural));e.target.value=''};
-$('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};if(!document.fullscreenEnabled)$('#bFull').hidden=true;
+
 // ---- pro tools fold / pointer light / tilt
 function setPro(on){if(on===S.pro)return;S.pro=on;save();const ps=$$('.panel:not([data-id=now]):not([hidden])');
  if(on){flip(()=>document.body.classList.remove('pro-off'));ps.forEach((e,i)=>{e.style.setProperty('--i',i);e.classList.add('proin');e.addEventListener('animationend',()=>e.classList.remove('proin'),{once:true})});setTimeout(()=>{const n=$('.panel[data-id=now]'),sc=$('#scroll');if(n&&sc)sc.scrollTo({top:0,behavior:'smooth'})},180)}
