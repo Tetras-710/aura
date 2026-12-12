@@ -1818,11 +1818,11 @@ async function swapBridge(t,w,keep,ab){const g0=gen,wt=ms=>new Promise(r=>setTim
  NN.ag.gain.cancelScheduledValues(0);NN.ag.gain.value=0;A.pause();pendT=0;A.src=url;
  const ready=await new Promise(r=>{const ok=()=>{A.removeEventListener('canplay',ok);r(true)};A.addEventListener('canplay',ok);setTimeout(()=>{A.removeEventListener('canplay',ok);r(false)},2500)});
  if(dead()){killBridge();return true}
- let ok=false,d=9;
+ let ok=false,d=9,lat=.12;
  if(ready){try{await A.play()}catch(e){}
   for(let k=0;k<6&&!dead()&&ac.currentTime-when<5.8;k++){
-   await new Promise(r=>{const f=()=>{A.removeEventListener('seeked',f);r()};A.addEventListener('seeked',f);setTimeout(f,900);try{A.currentTime=bp()+.12}catch(e){r()}});
-   await wt(120);if(dead())break;d=A.currentTime-bp();alog('bridge align k='+k+' d='+(d*1000).toFixed(0)+'ms');if(Math.abs(d)<.03&&!A.paused){ok=true;break}}}
+   await new Promise(r=>{const f=()=>{A.removeEventListener('seeked',f);r()};A.addEventListener('seeked',f);setTimeout(f,900);try{A.currentTime=bp()+lat}catch(e){r()}});
+   await wt(120);if(dead())break;d=A.currentTime-bp();alog('bridge align k='+k+' d='+(d*1000).toFixed(0)+'ms');if(Math.abs(d)<.03&&!A.paused){ok=true;break}lat-=d}}
  if(dead()){killBridge();return true}
  if(!ready||A.paused){try{A.currentTime=bp()+.1}catch(e){}try{await A.play()}catch(e){}}
  const now=ac.currentTime,X=.045;NN.ag.gain.cancelScheduledValues(now);NN.ag.gain.setValueAtTime(0,now);NN.ag.gain.linearRampToValueAtTime(1,now+X);gb.gain.cancelScheduledValues(now);gb.gain.setValueAtTime(1,now);gb.gain.linearRampToValueAtTime(0,now+X);
