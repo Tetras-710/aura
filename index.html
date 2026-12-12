@@ -1174,6 +1174,11 @@ body.f20 .np.swap .deck{animation-timing-function:var(--e18)!important}
 100%{translate:0 0;scale:1;opacity:1;filter:none}}
 body.f20 .np .deck.em .disc,body.f20 .np.landing .deck.pk.em .disc,body.f20 .np.swin .deck.sw.em .disc{animation-timing-function:steps(180,end),var(--e21)!important}
 body.f20 .np .deck.em .sh,body.f20 .np.landing .deck.pk.em .sh,body.f20 .np.swin .deck.sw.em .sh{animation-timing-function:var(--e21)!important}
+body .np.landing .deck.pk .disc,body .np.swin .deck.sw .disc{animation-timing-function:steps(270,end),cubic-bezier(.16,.84,.3,1)!important}
+body .np .deck.em .disc,body .np.landing .deck.pk.em .disc,body .np.swin .deck.sw.em .disc{animation-timing-function:steps(270,end),cubic-bezier(.25,.75,.25,1)!important}
+body.f60 .np.landing .deck.pk .disc,body.f60 .np.swin .deck.sw .disc{animation-timing-function:steps(540,end),cubic-bezier(.16,.84,.3,1)!important}
+body.f60 .np .deck.em .disc,body.f60 .np.landing .deck.pk.em .disc,body.f60 .np.swin .deck.sw.em .disc{animation-timing-function:steps(540,end),cubic-bezier(.25,.75,.25,1)!important}
+body.f20 .np.landing .deck.pk .disc,body.f20 .np.swin .deck.sw .disc{animation-timing-function:steps(180,end),cubic-bezier(.16,.84,.3,1)!important}
 
 
 /* ---- v71: detail mode — spectrum+EQ merged card, taller half-width spectrogram + oscilloscope ---- */
@@ -1441,7 +1446,7 @@ function calcI(){const ab=Math.pow(10,.0691-7),a=LB.blocks.filter(e=>e>ab);if(a.
 // spectrum ranges
 const RG={},OCT=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
 const BG={e:[0,0,0],ph:0,c:[],t:0,idle:false};
-function needle(g,x,w,y0,h,d){const r=w/2,cx=x+w/2,tp=Math.min(h*.45,w*3.5),yb=y0-d*r,yt=y0-d*(h-tp),tip=y0-d*h,c=(tip-yt)*.45;g.moveTo(x+w,yb);g.arc(cx,yb,r,0,Math.PI,d<0);g.lineTo(x,yt);g.quadraticCurveTo(x,yt+c,cx,tip);g.quadraticCurveTo(x+w,yt+c,x+w,yt);g.closePath()}
+function needle(g,x,w,y0,h,d){const r=w/2,cx=x+r,yb=y0-d*r,tip=y0-d*h;g.moveTo(x+w,yb);g.arc(cx,yb,r,0,Math.PI,d<0);g.lineTo(x,tip);g.lineTo(x+w,tip);g.closePath()}
 function bgSp(dt){try{const dc=document.querySelector('.dcell');if(!dc)return;
  if(!S.bgSp){if(BG.c.length){BG.c.forEach(c=>c.remove());BG.c=[]}return}
  if(!BG.c.length||!BG.c[0].isConnected){BG.c.forEach(c=>c.remove());BG.c=['m','p'].map(k=>{const c=document.createElement('canvas');c.className='bgs '+k;if(k==='p'){c.width=300;c.height=170}else{c.width=288;c.height=140}dc.insertBefore(c,dc.firstChild);return c})}
@@ -1454,7 +1459,7 @@ function bgSp(dt){try{const dc=document.querySelector('.dcell');if(!dc)return;
  if(performance.now()-(BG.ct||0)>800){BG.ct=performance.now();const cs=getComputedStyle(document.documentElement),a1=cs.getPropertyValue('--acc').trim()||'#3fb8ff',a2=cs.getPropertyValue('--acc2').trim()||'#a58cff';BG.cols=[a1,'color-mix(in srgb,'+a1+' 50%,'+a2+')',a2];const sk=document.getElementById('sk'),m0=BG.c[0];if(sk&&m0){const r=sk.getBoundingClientRect(),q=dc.getBoundingClientRect();if(r.width>80&&r.width<q.width*1.05){const L=Math.round(r.left-q.left),Wd=Math.round(r.width);if(m0._L!==L||m0._W!==Wd){m0._L=L;m0._W=Wd;m0.style.left=L+'px';m0.style.width=Wd+'px'}}}}const cols=BG.cols||['#3fb8ff','#7be0b0','#a58cff'],base=[.62,.7,.78],amp=[.5,.42,.34],f=[1,1.7,2.6];
  BG.c.forEach((c,k)=>{if(k===0){const d=qlevel>=1?1:Math.min(2,window.devicePixelRatio||1),cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;const pw=Math.round(cw*d),ph=Math.round(ch*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const W=cw,H=ch;g.clearRect(0,0,W,H);
    const pitch=Math.max(9,Math.min(13,W/36)),bw=pitch,NB=Math.max(8,Math.floor(W/pitch)),ox=(W-NB*bw)/2,base=H*.8,mh=base*.95;if(!BG.bh||BG.bh.length!==NB)BG.bh=new Float32Array(NB);const bh=BG.bh;
-   const top0='color-mix(in srgb,'+cols[2]+' 14%,transparent)';const rh0=(H-base)-2,rf=g.createLinearGradient(0,base,0,base+rh0);rf.addColorStop(0,cols[0]);rf.addColorStop(1,'transparent');
+   const top0='color-mix(in srgb,'+cols[2]+' 0%,transparent)';const rh0=(H-base)-2,rf=g.createLinearGradient(0,base,0,base+rh0);rf.addColorStop(0,cols[0]);rf.addColorStop(1,'transparent');
    const lvl=.35+.65*BG.lv,w=bw*.68;for(let b=0;b<NB;b++){let t=0;if(sv){const u=b/(NB-1)*29,a=Math.floor(u),f=u-a;t=(sv[a]*(1-f)+sv[Math.min(29,a+1)]*f)*(.75+.25*Math.sin(b*.9)**2)}
     bh[b]+=(t-bh[b])*Math.min(1,dt*(t>bh[b]?14:3));if(bh[b]<.01)bh[b]=0;const h=bh[b]*mh*lvl;if(h<2)continue;const x=ox+b*bw+(bw-w)/2;
     const gr=g.createLinearGradient(0,base,0,base-h);gr.addColorStop(0,cols[0]);gr.addColorStop(.55,cols[1]);gr.addColorStop(1,top0);g.globalAlpha=.95;g.fillStyle=gr;g.beginPath();needle(g,x,w,base,Math.max(h,w),1);g.fill();
