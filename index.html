@@ -1112,8 +1112,8 @@ body.selmode .qrow .qa,body.selmode .qrow .qmo{display:none!important}
 /* v60: detail cards split by column: meters under the player, source info under the queue */
 @container (min-width:901px){
 .lcol{display:contents}
-.nw{grid-template-rows:auto auto!important;align-content:start}
-.dcell{grid-column:1;grid-row:1;aspect-ratio:600/340;height:auto!important;min-height:0;align-self:start}.qside{grid-column:2;grid-row:1;contain:size}
+.nw{grid-template-rows:auto auto!important;align-content:start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.dcell{grid-column:1;grid-row:1;min-height:0;align-self:start}.qside{grid-column:2;grid-row:1;contain:size}
 .pcw:not(.pcw2){grid-column:1;grid-row:2}.pcw2{grid-column:2;grid-row:2}
 .pcw2{padding:18px 20px 20px}
 }
@@ -1169,6 +1169,7 @@ body.lite #proBox .panel{background:var(--solid)!important}
 .dcell>canvas.bgs.a{filter:blur(16px);opacity:.55}
 .dcell>canvas.bgs.b{filter:blur(12px);opacity:.5}
 .dcell>canvas.bgs.c{filter:blur(9px);opacity:.45}
+.dcell>canvas.bgs.p{left:0;bottom:0;width:100%;height:100%;filter:drop-shadow(0 0 3px rgba(120,200,255,.9));opacity:.95}
 .dcell>.np,.dcell>.hctl{z-index:1}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1383,15 +1384,19 @@ const RG={},OCT=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,
 const BG={e:[0,0,0],ph:0,c:[],t:0,idle:false};
 function bgSp(dt){try{const dc=document.querySelector('.dcell');if(!dc)return;
  if(!S.bgSp){if(BG.c.length){BG.c.forEach(c=>c.remove());BG.c=[]}return}
- if(!BG.c.length||!BG.c[0].isConnected){BG.c.forEach(c=>c.remove());BG.c=['a','b','c'].map(k=>{const c=document.createElement('canvas');c.className='bgs '+k;c.width=96;c.height=40;dc.insertBefore(c,dc.firstChild);return c})}
+ if(!BG.c.length||!BG.c[0].isConnected){BG.c.forEach(c=>c.remove());BG.c=['a','b','c','p'].map(k=>{const c=document.createElement('canvas');c.className='bgs '+k;c.width=k==='p'?300:96;c.height=k==='p'?170:40;dc.insertBefore(c,dc.firstChild);return c})}
  const on=specOK&&playingNow;if(!on&&BG.idle)return;
  const sv=on?spVals():null,E=BG.e;let mx=0;
  const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=sv[i];return s/(b-a)};
  const tg=sv?[avg(0,7),avg(7,18),avg(18,30)]:[0,0,0];
  for(let k=0;k<3;k++){const r=tg[k]>E[k]?Math.min(1,dt*10):Math.min(1,dt*2.2);E[k]+=(tg[k]-E[k])*r;if(E[k]<.004)E[k]=0;mx=Math.max(mx,E[k])}
- BG.idle=!on&&mx===0;BG.ph+=dt*(.25+mx*.9);
- const cols=['#3fb8ff','#7be0b0','#a58cff'],base=[.62,.7,.78],amp=[.5,.42,.34],f=[1,1.7,2.6];
- BG.c.forEach((c,k)=>{const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);g.fillStyle=cols[k];g.beginPath();g.moveTo(0,H);
+ BG.lv=(BG.lv||0)+((on?1:0)-(BG.lv||0))*Math.min(1,dt*(on?2:1.5));if(BG.lv<.01)BG.lv=0;BG.idle=!on&&mx===0&&BG.lv===0;BG.ph+=dt*(.25+mx*.9);
+ if(performance.now()-(BG.ct||0)>800){BG.ct=performance.now();const cs=getComputedStyle(document.documentElement),a1=cs.getPropertyValue('--acc').trim()||'#3fb8ff',a2=cs.getPropertyValue('--acc2').trim()||'#a58cff';BG.cols=[a1,'color-mix(in srgb,'+a1+' 50%,'+a2+')',a2]}const cols=BG.cols||['#3fb8ff','#7be0b0','#a58cff'],base=[.62,.7,.78],amp=[.5,.42,.34],f=[1,1.7,2.6];
+ BG.c.forEach((c,k)=>{const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  if(k===3){if(!BG.p){BG.p=[...Array(46)].map(()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*1.5,s:.4+Math.random()*.9,w:Math.random()*6.28,a:.35+Math.random()*.6}))}
+   const lv=BG.lv,sp=(6+E[2]*50+E[0]*20)*dt;for(const p of BG.p){p.y-=sp*p.s;p.w+=dt*(.8+p.s);p.x+=Math.sin(p.w)*.18+dt*3*p.s;if(p.y<-4||p.x>W+4){p.y=H*(.55+Math.random()*.5);p.x=Math.random()*W}
+    const fade=Math.min(1,Math.max(0,(H*.85-p.y)/(H*.35)))*Math.min(1,p.y/(H*.25)),tw=.65+.35*Math.sin(p.w*2.3);g.globalAlpha=Math.max(0,Math.min(1,p.a*tw*fade*lv*(.6+E[2]*1.6)));g.fillStyle='#fff';g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}g.globalAlpha=1;return}
+  g.fillStyle=cols[k];g.beginPath();g.moveTo(0,H);
   const A=(.12+E[k]*1.1)*H*amp[k]*1.6;for(let x=0;x<=W;x+=2){const u=x/W*6.283;const y=H*base[k]-A*(Math.sin(u*f[k]*.5+BG.ph*(1+k*.5))+.6*Math.sin(u*f[k]*1.3-BG.ph*1.7+k*2));g.lineTo(x,y)}
   g.lineTo(W,H);g.closePath();g.fill()})
 }catch(e){}}
@@ -1776,7 +1781,8 @@ function pcmToWav(chs,sr){const nc=chs.length,len=chs[0].length,buf=new ArrayBuf
 // ---- codec fallback: native -> decodeAudioData -> registered decoders
 let avW=null,avId=0;const avP={};
 // ---- 曲名ブロックをCDの右端に合わせる（機種ごとの隙間ズレ対策）
-function fitNt(){try{const c=document.querySelector('.dcell'),nt=c&&c.querySelector('.np.dsk .nt'),dk=c&&c.querySelector('.deck'),ds=dk&&dk.querySelector('.disc'),jk=dk&&dk.querySelector('.jk');if(!nt||!dk||!jk)return;const cur=nt.style.getPropertyValue('left');nt.style.removeProperty('left');
+function fitDc(){try{const d=document.querySelector('.dcell'),q=document.querySelector('.qside');if(!d||!q)return;const dr=d.getBoundingClientRect(),qr=q.getBoundingClientRect();if(qr.left>dr.right-5&&dr.width>400){const h=Math.round(dr.width*340/600);if(d.style.height!==h+'px')d.style.setProperty('height',h+'px','important')}else if(d.style.height)d.style.removeProperty('height')}catch(e){}}
+function fitNt(){fitDc();try{const c=document.querySelector('.dcell'),nt=c&&c.querySelector('.np.dsk .nt'),dk=c&&c.querySelector('.deck'),ds=dk&&dk.querySelector('.disc'),jk=dk&&dk.querySelector('.jk');if(!nt||!dk||!jk)return;const cur=nt.style.getPropertyValue('left');nt.style.removeProperty('left');
  const cr=c.getBoundingClientRect(),nr=nt.getBoundingClientRect(),jr=jk.getBoundingClientRect();
  const restore=()=>{if(cur)nt.style.setProperty('left',cur,'important')};
  if(nr.top>=jr.bottom-6)return;
@@ -1784,12 +1790,27 @@ function fitNt(){try{const c=document.querySelector('.dcell'),nt=c&&c.querySelec
  const want=Math.round(right-cr.left+22);if(c.clientWidth-want<150)return;
  const prev=parseFloat(cur);if(!isNaN(prev)&&Math.abs(want-prev)<=10){restore();return}
  if(Math.abs(want-(nr.left-cr.left))>3)nt.style.setProperty('left',want+'px','important')}catch(e){}}
-{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitNt)};addEventListener('resize',go);setInterval(fitNt,2500);setTimeout(fitNt,300)}
+{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitNt)};addEventListener('resize',go);setInterval(fitNt,1200);[100,300,800].forEach(x=>setTimeout(fitNt,x))}
 function avDecode(buf,onHead){return new Promise((res,rej)=>{try{if(!avW){const src=document.getElementById('avsrc').textContent;avW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));avW.onmessage=e=>{const d=e.data,p=avP[d.id];if(!p)return;if(d.head){p.onHead&&p.onHead(d);return}delete avP[d.id];d.err?p.rej(d.err):p.res({sampleRate:d.sr,channels:d.ch})};avW.onerror=e=>{for(const k in avP){avP[k].rej(e.message||'worker');delete avP[k]}try{avW.terminate()}catch(x){}avW=null}}const id=++avId;avP[id]={res,rej,onHead};avW.postMessage({id,buf,early:!!onHead},[buf])}catch(e){rej(e)}})}
 let silU=null;function unlockA(){try{initAC();resumeAC()}catch(x){}try{if(!A.paused||A.getAttribute('src'))return;if(!silU)silU=URL.createObjectURL(headWav([new Float32Array(480),new Float32Array(480)],48000,480));A.muted=true;A.src=silU;const p=A.play();const un=()=>{A.muted=false};p&&p.then(()=>{if(A.currentSrc===silU)A.pause();un()},un)}catch(x){}}
 let wantPlay=false;['pointerdown','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{unlockA();if(wantPlay&&ev!=='keydown'){wantPlay=false;setTimeout(()=>doPlay(),0)}},{capture:true,passive:true}));
 function headWav(chs,sr,total){const n=chs[0].length,tot=Math.max(total,n),buf=new ArrayBuffer(44+tot*4),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+tot*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,tot*4,true);const L=chs[0],R=chs[1],c=x=>Math.round((x<-1?-1:x>1?1:x)*32767);for(let i=0;i<n;i++){v.setInt16(44+i*4,c(L[i]),true);v.setInt16(46+i*4,c(R[i]),true)}return new Blob([buf],{type:'audio/wav'})}
-let seekHold=null;async function swapWav(t,w,keep){const was=!A.paused||t.waitSw,fd=ac&&NN.fade&&was;if(fd){try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setTargetAtTime(0,ac.currentTime,.006)}catch(e){}await new Promise(r=>setTimeout(r,40))}
+let bridge=null;function killBridge(){if(!bridge)return;try{bridge.src.stop()}catch(e){}try{bridge.src.disconnect();bridge.gb.disconnect()}catch(e){}bridge=null}
+function bridgeSlice(ab,startSec,durSec){try{if(!ab||ab.byteLength<1000||!ac)return null;const sr=48000,v=new Int16Array(ab,44,(ab.byteLength-44)>>1),s0=Math.max(0,Math.floor(startSec*sr)),n=Math.min(Math.floor(durSec*sr),(v.length>>1)-s0);if(n<=0)return null;const b=ac.createBuffer(2,n,sr),L=b.getChannelData(0),R=b.getChannelData(1);for(let i=0;i<n;i++){L[i]=v[2*(s0+i)]/32768;R[i]=v[2*(s0+i)+1]/32768}return{b,s0:s0/sr}}catch(e){return null}}
+async function swapBridge(t,w,keep,ab){const g0=gen;const lead=.05,pos=A.currentTime,sl=bridgeSlice(ab,pos+lead,1.2);alog('bridge try pos='+pos.toFixed(2)+' sl='+!!sl+' st='+(ac&&ac.state));if(!sl||!ac||ac.state!=='running'||!NN.pre)return false;
+ const when=ac.currentTime+lead,src=ac.createBufferSource(),gb=ac.createGain();src.buffer=sl.b;gb.gain.value=1;src.connect(gb);gb.connect(NN.pre);src.start(when);bridge={src,gb};
+ const old=url;url=URL.createObjectURL(w);if(!keep){t.partial=false;decFrac=1}t.waitSw=false;seekHold=null;seekKey='';
+ await new Promise(r=>setTimeout(r,lead*1000));if(g0!==gen||!bridge||bridge.src!==src){killBridge();return true}
+ A.pause();pendT=0;A.src=url;
+ const ready=await new Promise(r=>{const ok=()=>{A.removeEventListener('canplay',ok);r(true)};A.addEventListener('canplay',ok);setTimeout(()=>{A.removeEventListener('canplay',ok);r(false)},1500)});
+ if(g0!==gen||!bridge||bridge.src!==src){killBridge();return true}
+ const el=ac.currentTime-when;alog('bridge ready='+ready+' el='+el.toFixed(3));if(!ready||el>1.0){killBridge();pendT=sl.s0+Math.max(0,el);A.currentTime=pendT;pendT=0;A.play().catch(()=>{});return true}
+ try{A.currentTime=sl.s0+el+.05}catch(e){}
+ try{await A.play()}catch(e){}
+ const now=ac.currentTime;gb.gain.cancelScheduledValues(now);gb.gain.setValueAtTime(1,now);gb.gain.linearRampToValueAtTime(0,now+.03);setTimeout(()=>{if(bridge&&bridge.src===src)killBridge()},120);
+ setTimeout(()=>old&&URL.revokeObjectURL(old),3000);seekKey='';return true}
+let seekHold=null;async function swapWav(t,w,keep,ab){const was0=!window.NOBR&&!A.paused&&ac&&ac.state==='running'&&!t.waitSw;if(was0&&ab&&NN.pre){try{if(await swapBridge(t,w,keep,ab))return}catch(e){killBridge()}}
+ const was=!A.paused||t.waitSw,fd=ac&&NN.fade&&was;if(fd){try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setTargetAtTime(0,ac.currentTime,.006)}catch(e){}await new Promise(r=>setTimeout(r,40))}
  const pos=A.currentTime,old=url;seekHold=pos;{const clr=()=>{seekHold=null;seekKey=''};A.addEventListener('playing',clr,{once:true});A.addEventListener('seeked',clr,{once:true});setTimeout(clr,2500)}url=URL.createObjectURL(w);pendT=pos+.06;t.waitSw=false;if(!keep){t.partial=false;decFrac=1}seekKey='';
  const up=()=>{if(fd)try{NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setTargetAtTime(1,ac.currentTime,.02)}catch(e){}};
  if(fd){A.addEventListener('playing',()=>setTimeout(up,30),{once:true});setTimeout(up,1500)}
@@ -1797,9 +1818,9 @@ let seekHold=null;async function swapWav(t,w,keep){const was=!A.paused||t.waitSw
 function streamDecode(t,g,d,buf){return new Promise((res,rej)=>{let started=false;const t0d=performance.now();decFrac=0;decSec=0;t.partial=false;t.waitSw=false;
  t.decoding=true;const p=d.decodeStream(buf.slice(0),m=>{if(g!==gen){p.cancel();return}
   if(m.prog!=null){decFrac=Math.min(1,m.prog/m.total);decSec=m.prog/48000;seekKey=''}
-  else if(m.head){const wv=new Blob([m.wav],{type:'audio/wav'});t.headSec=m.n/48000;if(!started){started=true;t.partial=true;alog('先行再生: 頭'+(m.n/48000).toFixed(1)+'秒デコード完了 '+Math.round(performance.now()-t0d)+'ms');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(wv);A.src=url;t.dec=true;res(true)}else swapWav(t,wv,true)}},{early:!!S.novaEarly});
+  else if(m.head){const wv=new Blob([m.wav],{type:'audio/wav'});t.headSec=m.n/48000;if(!started){started=true;t.partial=true;alog('先行再生: 頭'+(m.n/48000).toFixed(1)+'秒デコード完了 '+Math.round(performance.now()-t0d)+'ms');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(wv);A.src=url;t.dec=true;res(true)}else swapWav(t,wv,true,m.wav)}},{early:!!S.novaEarly});
  p.then(pcm=>{t.decoding=false;if(g!==gen)return;alog('全デコード完了 '+Math.round(performance.now()-t0d)+'ms'+(started?'':'（先行再生なし）'));const w=new Blob([pcm.wav],{type:'audio/wav'});t.wavB=w;decFrac=1;seekKey='';
-  if(!started){started=true;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(w);A.src=url;t.dec=true;if(!t.dur){t.dur=pcm.n/pcm.sampleRate;patchRow(t);persistTrack(t)}res(true)}else swapWav(t,w)},e=>{t.decoding=false;decFrac=1;rej(e)})})}
+  if(!started){started=true;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(w);A.src=url;t.dec=true;if(!t.dur){t.dur=pcm.n/pcm.sampleRate;patchRow(t);persistTrack(t)}res(true)}else swapWav(t,w,false,pcm.wav)},e=>{t.decoding=false;decFrac=1;rej(e)})})}
 setInterval(()=>{const t=tracks[cur];if(t&&t.partial&&!A.paused&&A.currentTime>t.headSec-.4){t.waitSw=true;A.pause();toast('デコード待ち…')}},250);
 async function fallbackDecode(t,g){try{if(t.wavB){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(t.wavB);A.src=url;t.dec=true;return true}const buf=await t.file.arrayBuffer();if(g!==gen)return false;const d=decFor(t.name);let pcm=null;
   if(d&&d.stream)return await streamDecode(t,g,d,buf);
@@ -1808,7 +1829,7 @@ async function fallbackDecode(t,g){try{if(t.wavB){if(url)URL.revokeObjectURL(url
    return await new Promise(async(res2)=>{let st=false;t.partial=false;t.waitSw=false;const t0d=performance.now();
     try{const pc=await avDecode(buf.slice(0),S.novaEarly?(m=>{if(st||g!==gen)return;st=true;t.headSec=m.ch[0].length/m.sr;t.partial=true;t.decoding=true;alog('先行再生(内蔵): '+t.headSec.toFixed(1)+'秒 '+Math.round(performance.now()-t0d)+'ms');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(headWav(m.ch,m.sr,m.total));A.src=url;t.dec=true;if(!t.dur&&m.total){t.dur=m.total/m.sr;patchRow(t)}res2(true)}):null);
      t.decoding=false;if(g!==gen)return res2(false);const w=pcmToWav(pc.channels,pc.sampleRate);t.wavB=w;alog('全デコード完了(内蔵) '+Math.round(performance.now()-t0d)+'ms');
-     if(!st){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(w);A.src=url;t.dec=true;if(!t.dur){t.dur=pc.channels[0].length/pc.sampleRate;patchRow(t);persistTrack(t)}res2(true)}else{if(!t.dur){t.dur=pc.channels[0].length/pc.sampleRate;patchRow(t);persistTrack(t)}swapWav(t,w)}
+     if(!st){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(w);A.src=url;t.dec=true;if(!t.dur){t.dur=pc.channels[0].length/pc.sampleRate;patchRow(t);persistTrack(t)}res2(true)}else{if(!t.dur){t.dur=pc.channels[0].length/pc.sampleRate;patchRow(t);persistTrack(t)}swapWav(t,w,false,await w.arrayBuffer())}
     }catch(e){t.decoding=false;alog('内蔵デコード失敗 '+e);res2(false)}})}}
   if(g!==gen||!pcm)return false;if(url)URL.revokeObjectURL(url);if(!t.wavB)t.wavB=pcmToWav(pcm.channels,pcm.sampleRate);url=URL.createObjectURL(t.wavB);A.src=url;t.dec=true;
   if(!t.dur){t.dur=pcm.channels[0].length/pcm.sampleRate;patchRow(t);persistTrack(t)}return true}catch(e){return false}}
@@ -1838,7 +1859,7 @@ let pendT=0,pt=0,sleepEnd=null,sleepTrack=false,sleepFaded=false;const hist=[];
 function setLoop(k){const t=A.currentTime||0;if(k==='A'){loopA=t;if(loopB!=null&&loopB<=t)loopB=null}else if(k==='B'){if(loopA==null)loopA=0;loopB=Math.max(t,loopA+.5)}else loopA=loopB=null;toolsSync();seekKey=''}
 function setSleep(v){sleepTrack=v==='track';sleepEnd=!sleepTrack&&+v>0?Date.now()+(+v)*60000:null;sleepFaded=false;if(ac&&!sleepEnd&&!sleepTrack)NN.fade.gain.setTargetAtTime(1,ac.currentTime,.1);const e=$('#slT');if(e&&!sleepEnd)e.textContent=sleepTrack?'曲の終わりで停止':''}
 let natWait=false;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function load(i,{t=0,play=true}={}){const tr=tracks[i];if(!tr)return;initAC();const lite=document.hidden;let g=++gen;
+async function load(i,{t=0,play=true}={}){const tr=tracks[i];if(!tr)return;killBridge();initAC();const lite=document.hidden;let g=++gen;
  const intro=play&&S.npMode==='disc'&&!lite,exit=play&&cur>=0&&cur!==i&&S.npMode==='disc'&&!lite&&!!document.querySelector('#np .deck'),swap=exit&&!intro;
  if(exit){const od=document.querySelector('#np .deck');if(!A.paused){const an=od.querySelector('.disc')?.getAnimations().find(x=>x.animationName==='spin');if(an){const t0=performance.now(),r0=an.playbackRate||1;(function st(){const k=Math.min(1,(performance.now()-t0)/800);try{an.playbackRate=r0*(1-.65*k*k)}catch(e){}if(k<1)requestAnimationFrame(st)})()}}od.classList.add('swo');const jk0=od.querySelector('.jk');if(jk0&&!jk0.querySelector('.pap'))jk0.insertAdjacentHTML('beforeend','<i class="pap"></i>');od.style.setProperty('--out','7');
   if(!A.paused&&ac&&NN.fade&&!sleepFaded){try{const bz=(x1,y1,x2,y2,t)=>{let lo=0,hi=1,m=0;for(let k=0;k<24;k++){m=(lo+hi)/2;const x=3*(1-m)*(1-m)*m*x1+3*(1-m)*m*m*x2+m*m*m;if(x<t)lo=m;else hi=m}return 3*(1-m)*(1-m)*m*y1+3*(1-m)*m*m*y2+m*m*m},N=64,x0=.5*outV,cv=new Float32Array(N);for(let k=0;k<N;k++){const y=bz(.45,0,.75,.6,k/(N-1)),tr=x0+(3.5-x0)*y;cv[k]=tr<=.95?1:tr>=2.7?0:1-(tr-.95)/1.75}NN.fade.gain.cancelScheduledValues(ac.currentTime);NN.fade.gain.setValueCurveAtTime(cv,ac.currentTime,.9)}catch(e){}}
@@ -1856,7 +1877,7 @@ async function load(i,{t=0,play=true}={}){const tr=tracks[i];if(!tr)return;initA
  if(play)await doPlay()}
 async function doPlay(){initAC();clearTimeout(pt);if(ac&&ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);if(cur<0){if(tracks.length)return load(0);$('#fi').click();return}if(ac){const t=ac.currentTime;NN.fade.gain.cancelScheduledValues(t);NN.fade.gain.setTargetAtTime(1,t,.03)}
  try{await A.play();wantPlay=false}catch(e){alog('play() '+(e.name||'error')+' '+(e.message||''));if(e.name==='NotAllowedError'){wantPlay=true;toast('再生ボタンを押してください')}else if(e.name!=='AbortError')toast('再生できませんでした ('+(e.name||'error')+')')}}
-function doPause(){if(ac)NN.fade.gain.setTargetAtTime(0,ac.currentTime,.015);clearTimeout(pt);pt=setTimeout(()=>A.pause(),55)}
+function doPause(){killBridge();if(ac)NN.fade.gain.setTargetAtTime(0,ac.currentTime,.015);clearTimeout(pt);pt=setTimeout(()=>A.pause(),55)}
 const toggle=()=>{if(!A.paused&&ac&&ac.state!=='running'){resumeAC();return}A.paused?doPlay():doPause()};
 function nextIdx(d,auto){const n=tracks.length;if(!n)return-1;const vis=[];for(let i=0;i<n;i++)if(inV(tracks[i]))vis.push(i);if(!vis.length)return-1;
  if(S.shuffle){if(d>0){if(vis.length===1)return S.repeat?vis[0]:-1;let j;do{j=vis[Math.floor(Math.random()*vis.length)]}while(j===cur);hist.push(cur);return j}return hist.length?hist.pop():(vis[Math.max(0,vis.indexOf(cur)-1)]??vis[0])}
